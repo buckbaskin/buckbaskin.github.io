@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+          <title>Research Areas for 2027 - Building and Breaking</title>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="/blog/theme/css/si
+te.css" />
+        <meta name="tag" content="tag data">
+        <link href="https://buckbaskin.com/blog/feed" type="application/rss+xml" rel="alternate" title="Building and Breaking Full RSS Feed" />
+
+    <meta name="description" content="&lt;p&gt;I&#39;m focusing on starting 2027 by getting more actively connected to research in a variety of fields for the year.&lt;/p&gt;" />
+
+    <meta name="tags" content="Research" />
+    <meta name="tags" content="Drone" />
+    <meta name="tags" content="SLAM" />
+    <meta name="tags" content="Visual Odometry" />
+    <meta name="tags" content="Celestial Navigation" />
+    <meta name="tags" content="Underwater" />
+    <meta name="tags" content="Planning" />
+    <meta name="tags" content="Control" />
+    <meta name="tags" content="State Estimation" />
+    <meta name="tags" content="Machine Learning" />
+    <meta name="tags" content="Data Driven" />
+    <meta name="tags" content="Algorithm Design" />
+    <meta name="tags" content="Software Architecture" />
+
+</head>
+
+<body id="index" class="home">
+        <a href="#content" class="skip">Skip to main content</a>
+        <header id="banner" class="body" aria-label="Site Title">
+                <h1 class="title"><a href="/blog/">Building and Breaking <strong></strong></a></h1>
+        </header><!-- /#banner -->
+        <div class="main">
+        <main id="content" aria-labelledby="main-title">
+<div class="body">
+  <header>
+    <h1 id="main-title" class="entry-title">Research Areas for 2027 - <a href="/blog/category/building.html">Building</a></h1>
+ 
+  </header>
+  <footer class="post-info">
+    <time class="published" datetime="2026-11-18T00:00:00-08:00">
+      Wed 18 November 2026
+    </time>
+    <address class="vcard author">
+      By           <a class="url fn" href="/blog/author/buck-baskin.html">Buck Baskin</a>
+    </address>
+    <div class="tags">
+            <a href="/blog/tag/research.html">Research</a>
+            <a href="/blog/tag/drone.html">Drone</a>
+            <a href="/blog/tag/slam.html">SLAM</a>
+            <a href="/blog/tag/visual-odometry.html">Visual Odometry</a>
+            <a href="/blog/tag/celestial-navigation.html">Celestial Navigation</a>
+            <a href="/blog/tag/underwater.html">Underwater</a>
+            <a href="/blog/tag/planning.html">Planning</a>
+            <a href="/blog/tag/control.html">Control</a>
+            <a href="/blog/tag/state-estimation.html">State Estimation</a>
+            <a href="/blog/tag/machine-learning.html">Machine Learning</a>
+            <a href="/blog/tag/data-driven.html">Data Driven</a>
+            <a href="/blog/tag/algorithm-design.html">Algorithm Design</a>
+            <a href="/blog/tag/software-architecture.html">Software Architecture</a>
+    </div>
+  </footer><!-- /.post-info -->
+  <div class="entry-content">
+    <p><a href="/blog/research-areas-for-2027.html" rel="bookmark"
+         title="Permalink to Research Areas for 2027">permalink</a></p>
+    <p>I'm focusing on starting 2027 by getting more actively connected to research in
+a variety of fields for the year. </p>
+<p>This post is the offspring of 
+<a href="/blog/research-areas-for-2025.html">Research Areas for 2025</a> 
+which overlaps quite a bit, although I don't have a great record for how well I
+stuck to it. Coincidentally, there's a good amount of overlap.</p>
+<h1 id="themes">Themes<a class="headerlink" href="#themes" title="Permanent link">¶</a></h1>
+<h2 id="unified-models">Unified Models<a class="headerlink" href="#unified-models" title="Permanent link">¶</a></h2>
+<p>Goal: Unified Models Across Control, Planning and State Estimation, derived from data</p>
+<p>Ideally: start with a hypothesis for the model, identify the key parameters and
+missing features for a full complexity model. Then, identify simplification
+stages for partial complexity. These models can then be used to understand how
+the vehicle would react to control inputs (e.g. for a MPC step), how we expect
+the system to evolve (e.g. for a Kalman Filter) or how to convert plans from
+configuration space to metric space (e.g. for plan search).</p>
+<h2 id="robust-architectures">Robust Architectures<a class="headerlink" href="#robust-architectures" title="Permanent link">¶</a></h2>
+<p>How can one design robust architectures for localization, control or planning?</p>
+<h2 id="computer-vision-patterns">Computer Vision Patterns<a class="headerlink" href="#computer-vision-patterns" title="Permanent link">¶</a></h2>
+<p>Identify key architectures and patterns for computer vision tasks: instance
+segmentation, background segmentation, place recognition.</p>
+<h2 id="ml-best-practices">ML Best Practices<a class="headerlink" href="#ml-best-practices" title="Permanent link">¶</a></h2>
+<p>How can I bring those to my ML work as well as bring them to other areas of
+data-driven work?</p>
+<p>This also extends to running conceptually larger models efficiently and with
+low latency in lower resource environments (e.g. neural network on CPU or small
+GPU).</p>
+<h1 id="topics">Topics<a class="headerlink" href="#topics" title="Permanent link">¶</a></h1>
+<h2 id="control">Control<a class="headerlink" href="#control" title="Permanent link">¶</a></h2>
+<p>Re-cover a foundation of controls concepts (e.g. 
+<a href="https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m">Steven Brunton's Control Bootcamp</a>
+). Related to the practices section from the 2025 post, my goal is to implement
+various pieces of the logic myself to confirm a better level of understanding
+for my self-study.</p>
+<p>An extension area for me here is control barrier functions and trying to fit
+them into how they can positively interact with other parts of the system: for
+example, planning knowing for a controller with a known barrier function and
+integrating black-box or gray-box control algorithms with </p>
+<h2 id="planning">Planning<a class="headerlink" href="#planning" title="Permanent link">¶</a></h2>
+<p>Explore different types of planning algorithms:
+- Optimization
+- Search</p>
+<h2 id="state-estimation">State Estimation<a class="headerlink" href="#state-estimation" title="Permanent link">¶</a></h2>
+<p>I'd like to include learning about general architectures and backends while
+also exploring how different sensor modalities are integrated.
+- Camera
+- IMU
+- Encoders
+- Sonar
+- Lidar
+- WiFi / Beacons</p>
+<h3 id="celestial-navigation">Celestial Navigation<a class="headerlink" href="#celestial-navigation" title="Permanent link">¶</a></h3>
+<p>I'd like to loop back to the paper
+(<a href="https://doi.org/10.3390/drones8110652">paper</a>, <a href="/blog/celestial-navigation-starting-with-drones.html">previous post</a>). It sparked some new ideas for me and generally renewed my interest in
+learning celestial navigation as a skill</p>
+<h2 id="drones">Drones<a class="headerlink" href="#drones" title="Permanent link">¶</a></h2>
+<p>Application areas:
+- Visual Odometry
+- Visual Inertial Odometry
+- VI SLAM w/ Factor Graphs</p>
+<h3 id="underwater-autonomy">Underwater Autonomy<a class="headerlink" href="#underwater-autonomy" title="Permanent link">¶</a></h3>
+<p>An additional topic area that I see as logically adjacent to drones is
+underwater autonomous vehicles. Once I've taken some time to explore through
+the visual odometry for flying drones, I'd also like to spend some time
+exploring similar challenges for underwater vehicles.</p>
+<h2 id="algorithm-design">Algorithm Design<a class="headerlink" href="#algorithm-design" title="Permanent link">¶</a></h2>
+<p>Some key phrases to continue from:
+- anytime algorithms, resumable algorithms and checkpointable algorithms
+- cache-aware algorithms and cache-oblivious algorithms
+- structured concurrency</p>
+<p>Algorithmic optimization for lower latency especially will continue to leak
+into my interests, especially if it can cross into the world where SIMD or
+understanding of modern CPU architectures (pipelines, cache) offers insight.</p>
+  </div><!-- /.entry-content -->
+</div>
+        </main><!-- /#content -->
+        </div>
+        <footer id="contentinfo" class="body">
+                <author>
+                        If you liked this and want to see more, let me know
+                        <a href="https://fosstodon.com/@buck">@buck</a> 
+                        on Mastodon. Check out the 
+                        <a href="/blog/projects.html">projects</a>!
+                </author><!-- /#about -->
+                <address id="about" class="vcard body">
+                Proudly powered by <a href="http://getpelican.com/">Pelican</a>.
+                </address><!-- /#author -->
+        </footer><!-- /#contentinfo -->
+</body>
+</html>
