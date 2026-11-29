@@ -3,7 +3,7 @@
 from __future__ import unicode_literals
 
 PLUGIN_PATHS = ['./custom/']
-PLUGINS = ['latex2mathml_reader',]
+PLUGINS = ['md_include', 'latex2mathml_reader',]
 
 AUTHOR = 'Buck Baskin'
 SITENAME = 'Building and Breaking'
@@ -47,3 +47,5 @@ MARKDOWN = {
 }
 
 DIRECT_TEMPLATES = ['index', 'tags', 'archives', 'projects']
+
+MD_INCLUDE_INHERIT_HEADING_DEPTH = True
