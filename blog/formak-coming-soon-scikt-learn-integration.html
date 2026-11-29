@@ -97,24 +97,24 @@ documentation</a>
 and <a href="https://scikit-learn.org/stable/modules/cross_validation.html">Model Selection
 documentation</a>
 we can build the code to compose a pipeline and validate the estimator:</p>
-<div class="codehilite"><pre><span/><code><span class="kn">from</span> <span class="nn">formak</span> <span class="kn">import</span> <span class="n">py</span>
+<div class="codehilite"><pre><span/><code><span class="kn">from</span><span class="w"> </span><span class="nn">formak</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">py</span>
 
-<span class="kn">from</span> <span class="nn">sklearn.decomposition</span> <span class="kn">import</span> <span class="n">PCA</span>
-<span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">train_test_split</span>
-<span class="kn">from</span> <span class="nn">sklearn.pipeline</span> <span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">PCA</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">train_test_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">Pipeline</span>
 
-<span class="n">formak_model</span> <span class="o">=</span> <span class="n">py</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+<span class="n">formak_model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">py</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
 
-<span class="n">estimators</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'reduce_dim'</span><span class="p">,</span> <span class="n">PCA</span><span class="p">()),</span> <span class="p">(</span><span class="s1">'formak model'</span><span class="p">,</span> <span class="n">formak_model</span><span class="p">)]</span>
-<span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span><span class="n">estimators</span><span class="p">)</span>
+<span class="n">estimators</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[(</span><span class="s1">'reduce_dim'</span><span class="p">,</span><span class="w"> </span><span class="n">PCA</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="s1">'formak model'</span><span class="p">,</span><span class="w"> </span><span class="n">formak_model</span><span class="p">)]</span>
+<span class="n">pipeline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pipeline</span><span class="p">(</span><span class="n">estimators</span><span class="p">)</span>
 
 <span class="c1"># ... load some data X, y...</span>
 
-<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">X_train</span><span class="p">,</span><span class="w"> </span><span class="n">X_test</span><span class="p">,</span><span class="w"> </span><span class="n">y_train</span><span class="p">,</span><span class="w"> </span><span class="n">y_test</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">test_size</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span><span class="w"> </span><span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
-<span class="n">pipeline</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">pipeline</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span><span class="w"> </span><span class="n">y_train</span><span class="p">)</span>
 
-<span class="n">pipeline</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+<span class="n">pipeline</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span><span class="w"> </span><span class="n">y_test</span><span class="p">)</span>
 </code></pre></div>
 
 <p>This is just a small part of what scikit-learn has to offer. For example,

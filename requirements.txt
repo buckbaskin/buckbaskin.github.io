@@ -1,9 +1,10 @@
-pelican==4.0.1
-Pygments==2.15.0
-Jinja2<2.10.1
+pelican==4.11.0
+Pygments==2.18.0
+Jinja2==3.1.6
 markupsafe==2.0.1
 markdown
 typogrify
+pelican-markdown-include
 
 pyquery==1.4.1
 # lxml==4.5.0
