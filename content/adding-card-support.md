@@ -39,4 +39,4 @@ This post is a little shorter than usual, but it adds an interesting feature tha
 # 2024-01-02 Update
 
 I've opted to remove much of the Twitter specific functionality, but may
-maintain some functionality for compatibilty and "nice" sharing on Mastodon.
+maintain some functionality for compatibility and "nice" sharing on Mastodon.

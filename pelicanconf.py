@@ -48,4 +48,4 @@ MARKDOWN = {
 
 DIRECT_TEMPLATES = ['index', 'tags', 'archives', 'projects']
 
-MD_INCLUDE_INHERIT_HEADING_DEPTH = True
+MD_INCLUDE_INHERIT_HEADING_DEPTH = False
