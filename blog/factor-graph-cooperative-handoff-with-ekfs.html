@@ -58,7 +58,8 @@ te.css" />
 
 <p>Code: <code>Marginals marginals(graph, result);</code></p>
 
-<p><strong>Q</strong>: This calculation is done by running a function on the graph and the result. What is the algorithm to recover the marginals?</p>
+<p><strong>Q</strong>: This calculation is done by running a function on the graph and the
+result. What is the algorithm to recover the marginals?</p>
 
 <ul>
 <li><strong>A</strong>: <a href="https://people.csail.mit.edu/kaess/pub/Kaess09ras.pdf">Covariance Recovery from a Square Root Information Matrix for Data Association</a></li>
@@ -73,7 +74,10 @@ If you can’t do that, then ideally, you can have some previous marginal and
 incrementally update. You could also solve for the best EKF configuration as
 part of factors and variables in the graph.</p>
 
-<p><strong>Idea</strong>: You could also handoff to model-based extrapolation [hopefully fast to compute and accurate enough for short time periods] or low pass filtering [low compute use, maybe with longer accuracy window than extrapolation and less compute than EKF]</p>
+<p><strong>Idea</strong>: You could also handoff to model-based extrapolation [fast to compute
+and accurate enough for short time periods] or low pass filtering [low compute
+use, maybe with longer accuracy window than extrapolation and less compute than
+EKF]</p>
 
 <p>Related Posts:</p>
 

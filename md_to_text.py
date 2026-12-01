@@ -16,7 +16,7 @@ class SimpleText(MarkdownRenderer):
         print(args)
         print("kwargs")
         print(kwargs)
-        1 / 0
+        raise ValueError('args %s kwargs %s' % (args, kwargs))
 
     def link(self, token, state):
         return self.render_children(token, state)
@@ -25,7 +25,7 @@ class SimpleText(MarkdownRenderer):
         return self.render_children(token, state) + "\n"
 
     def emphasis(self, token, state):
-        self._default(token, state)
+        return self.render_children(token, state)
 
     def strong(self, token, state):
         return self.render_children(token, state)

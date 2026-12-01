@@ -66,6 +66,7 @@ def _normalize_href(href: Optional[str]) -> Optional[str]:
     if not path.startswith("/"):
         path = f"/{path}"
 
+    # MODIFIED to match base path
     if not path.startswith('/blog'):
         path = f'/blog{path}'
 
@@ -179,6 +180,7 @@ def _resolve_card(anchor: ET.Element) -> Optional[Dict[str, object]]:
 
     link_text = _element_text(anchor)
 
+    # MODIFIED to elide static attributes
     return {
         "title": getattr(target, "title", link_text or ""),
         "url": getattr(target, "url", anchor.attrib.get("href", "#")),

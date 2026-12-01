@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+          <title>Blog Upgrade - Embedding Markdown Fragments - Part 2 - Building and Breaking</title>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="/blog/theme/css/si
+te.css" />
+        <meta name="tag" content="tag data">
+        <link href="https://buckbaskin.com/blog/feed" type="application/rss+xml" rel="alternate" title="Building and Breaking Full RSS Feed" />
+
+    <meta name="description" content="&lt;p&gt;Add embedding tools so that I can include fragments of files by reference (potentially across multiple referencing posts).&lt;/p&gt;" />
+
+    <meta name="tags" content="Yak Shaving" />
+
+</head>
+
+<body id="index" class="home">
+        <a href="#content" class="skip">Skip to main content</a>
+        <header id="banner" class="body" aria-label="Site Title">
+                <h1 class="title"><a href="/blog/">Building and Breaking <strong></strong></a></h1>
+        </header><!-- /#banner -->
+        <div class="main">
+        <main id="content" aria-labelledby="main-title">
+<div class="body">
+  <header>
+    <h1 id="main-title" class="entry-title">Blog Upgrade - Embedding Markdown Fragments - Part 2 - <a href="/blog/category/building.html">Building</a></h1>
+ 
+  </header>
+  <footer class="post-info">
+    <time class="published" datetime="2026-11-30T00:00:00-08:00">
+      Mon 30 November 2026
+    </time>
+    <address class="vcard author">
+      By           <a class="url fn" href="/blog/author/buck-baskin.html">Buck Baskin</a>
+    </address>
+    <div class="tags">
+            <a href="/blog/tag/yak-shaving.html">Yak Shaving</a>
+    </div>
+  </footer><!-- /.post-info -->
+  <div class="entry-content">
+    <p><a href="/blog/blog-upgrade-embedding-markdown-fragments-part-2.html" rel="bookmark"
+         title="Permalink to Blog Upgrade - Embedding Markdown Fragments - Part 2">permalink</a></p>
+    <p>Add embedding tools so that I can include fragments of files by reference
+(potentially across multiple referencing posts) via the <a href="github.com/tedsteinmann/pelican-article-embed">Pelican Content
+Embeds</a> .</p>
+
+<p>For example, embedding a reference of the recent post</p>
+
+<!-- "title": link_text or getattr(target, "title", ""),
+        "url": getattr(target, "url", anchor.attrib.get("href", "#")),
+        "description": getattr(target, "summary", None),
+        "tags": [getattr(tag, "name", str(tag)) for tag in getattr(target, "tags", []) or []],
+-->
+<aside class="content-card">
+  <header>
+    <h3 class="card-title">Aside: Research Areas for 2027</h1>
+    <p><p>I'm focusing on starting 2027 by getting more actively connected to research in a variety of fields for the year.</p></p>
+    <p><a href="research-areas-for-2027.html">Read More</a>
+</aside>
+
+
+<p>Extra steps that weren't clearly covered:
+- I did have to make a small adjustment to simplify the code and make sure it'd match posts that use a non-standard base in the URL (<code>/blog/</code>).
+- I added an extra sub-folder to the theme for partials
+- I added CSS styling so the asides stand out visually by offsetting horizontally and adding a border</p>
+
+<p>Overall it seems a bit complicated and I am under-using the plugin, so I'm
+considering stripping it down to be more simple.</p>
+  </div><!-- /.entry-content -->
+</div>
+        </main><!-- /#content -->
+        </div>
+        <footer id="contentinfo" class="body">
+                <author>
+                        If you liked this and want to see more, let me know
+                        <a href="https://fosstodon.org/@buck">@buck</a> 
+                        on Mastodon. Check out the 
+                        <a href="/blog/projects.html">projects</a>!
+                </author><!-- /#about -->
+                <address id="about" class="vcard body">
+                Proudly powered by <a href="http://getpelican.com/">Pelican</a>.
+                </address><!-- /#author -->
+        </footer><!-- /#contentinfo -->
+</body>
+</html>

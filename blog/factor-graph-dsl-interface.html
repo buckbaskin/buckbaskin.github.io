@@ -48,7 +48,11 @@ te.css" />
 
 <p>General idea: define an alternate [modern?] C++ interface to the GTSAM math</p>
 
-<p><strong>Aside</strong>: the example code sets up shared pointers, which seems like it could lead to lots of runtime memory allocation when setting up and evolving the graph. Could this potentially be an area to minimize, e.g. by setting up an arena of maximum size and pre-allocate or setting up equivalent math but with a fixed ahead-of-time statically-allocated memory structure?</p>
+<p><strong>Aside</strong>: the example code sets up shared pointers, which seems like it could
+lead to lots of runtime memory allocation when setting up and evolving the
+graph. Could this potentially be an area to minimize, e.g. by setting up an
+arena of maximum size and pre-allocate or setting up equivalent math but with a
+fixed ahead-of-time statically allocated memory structure?</p>
 
 <ul>
 <li>Goal: statically allocate the graph and compress memory footprint into a contiguous block, hoping to show improved performance by reduced memory access and removing memory allocation/deallocation from the loop</li>
@@ -57,9 +61,16 @@ te.css" />
 <li>Hypothesis: If you're laying out memory structurally, could you make it cache-line-aware or cache-oblivious in how you lay out terms so you maximize parallel processing and hot L1, etc. data reuse?</li>
 </ul>
 
-<p><strong>Aside</strong>: it seems like a DSL that constexpr compiles itself could be helpful to pull errors to compile time? e.g. what if you use different shapes for assumptions about the integers in the graph, like saying you assume one state is Pose2d for its prior but then the binary factor to the next state assumes it’s Pose3d?</p>
+<p><strong>Aside</strong>: it seems like a DSL that constexpr compiles itself could be helpful
+to pull errors to compile time? e.g. what if you use different shapes for
+assumptions about the integers in the graph, like saying you assume one state
+is Pose2d for its prior but then the binary factor to the next state assumes
+it’s Pose3d?</p>
 
-<p><strong>Hypothesis</strong> for an alternate wrapper: When assembling the graph at compile time or constraining the graph at compile time, try to avoid an arbitrary stack of templates, e.g. <code>Factor&lt;A, Factor&lt;B, Factor&lt;C, …&gt;&gt;&gt;</code> if you can instead do something like <code>array&lt;Factor&gt;{A, B, C, ...}</code> ?</p>
+<p><strong>Hypothesis</strong> for an alternate wrapper: When assembling the graph at compile
+time or constraining the graph at compile time, try to avoid an arbitrary stack
+of templates, e.g. <code>Factor&lt;A, Factor&lt;B, Factor&lt;C, …&gt;&gt;&gt;</code> if you can instead do
+something like <code>array&lt;Factor&gt;{A, B, C, ...}</code> ?</p>
 
 <p>Related Posts:</p>
 
