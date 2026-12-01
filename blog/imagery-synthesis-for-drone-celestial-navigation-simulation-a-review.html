@@ -47,85 +47,113 @@ te.css" />
     <p><a href="/blog/imagery-synthesis-for-drone-celestial-navigation-simulation-a-review.html" rel="bookmark"
          title="Permalink to Imagery Synthesis for Drone Celestial Navigation Simulation, A Review">permalink</a></p>
     <p>Citation: Teague, S.; Chahl, J. Imagery synthesis for drone celestial navigation simulation. Drones 2022, 6, 207.</p>
+
 <p>This paper was cited for imagery generation in the strapdown celestial
 navigation paper (
 <a href="/blog/celestial-navigation-starting-with-drones.html">topic exploration</a>,
 <a href="/blog/drafts/an-algorithm-for-affordable-vision-based-gnss-denied-strapdown-celestial-navigation-a-review.html">review</a>)</p>
+
 <p><a href="https://doi.org/10.3390/drones6080207">https://doi.org/10.3390/drones6080207</a></p>
+
 <h1 id="star-catalog">Star Catalog<a class="headerlink" href="#star-catalog" title="Permanent link">¶</a></h1>
+
 <blockquote>
 <p>A star catalog must be used as a reference for the location of stars. While there are many star catalogues available, we selected the Yale Bright Star Catalogue (BSC) due to its minimal size. The BSC contains records of stars down to magnitude 6.5, totalling 9110 stars. This magnitude threshold is sufficient for most aircraft camera systems (including stabilized systems) [1]. For ease of implementation, the ASCII-format catalogue was converted into an SQLite database.</p>
 </blockquote>
+
 <p>My takeaway from this is that I can probably start with a simpler star catalog,
 Yale Bright Star, instead of <a href="https://astronexus.com/projects/hyg">HYG</a> (HYG is
 a superset of the incorporates the Yale catalog)</p>
+
 <h1 id="initial-corrections-to-star-position">Initial Corrections to Star Position<a class="headerlink" href="#initial-corrections-to-star-position" title="Permanent link">¶</a></h1>
+
 <blockquote>
 <p>On initialization, adjustments are made for the right ascension and declination of stars due to annual proper motion (the apparent motion of stars), precession (changes in the Earth’s rotational axis over time), nutation (axial changes due to the Moon’s gravitational pull) and aberration (due to the velocity of the Earth’s orbit).</p>
 <p>The observed elevation of a celestial body is altered due to the effects of atmospheric refraction. Consequently, objects in the sky appear at a greater elevation than they would without the atmospheric effects. This effect is exaggerated at lower elevations (closer to the horizon), which leads to an angular displacement of up to 0.5 degrees</p>
 </blockquote>
+
 <p>This is interesting information that I wouldn't have thought about. I wonder if
 this type of correction can be performed once for an online application or
 skipped entirely and incorporated into a noise model. It seems like something
 I'd definitely want to include when building a batch online system without a
 direct compute constraint.</p>
+
 <p>There's also a large number of units floating around in this discussion of
 corrections, so a type system of measurement seems like it'd be useful for
 correctness (e.g. arcseconds, Julian centuries, degrees, etc).</p>
+
 <h1 id="camera-model">Camera Model<a class="headerlink" href="#camera-model" title="Permanent link">¶</a></h1>
+
 <p>The model assumes a camera intrinsic matrix K is known. This seems reasonable
 given that the camera can be calibrated on the ground before launch. Earlier
 on, the camera extrinsics relative to the aircraft were also given. The
 extrinsic calibration seems like it can be done once "offline", but would be
 subject to vibration or other errors in a real application where online
 estimation of small corrections would be helpful</p>
+
 <p>Open question: how feasible is it to estimate camera intrinsics online in a
 strapdown visual inertial odometry system?</p>
+
 <p>There is a simplified model of atmospheric attenuation that lets you scale all
 observations based on the relative intensity of a single reference observation
 vs its nominal value in the database. This seems important to pick a reasonable
 value (is the value used provided in the paper?), but for my use case I'm not
 interested in exactly rendering an image. </p>
+
 <p>Open question: Instead of aiming for perfect rendering accuracy, could I make
 the sky fingerprinting intensity independent? I'm imagining something similar
 to making image features rotation independent (perhaps by processing all
 intensities into a finite 0 to 1 scale)</p>
-<div class="codehilite"><pre><span/><code>TFT
+
+<div class="codehilite"><pre><span></span><code>TFT
 (0.522) Compressive Sensing with Local Geometric Features https://arxiv.org/abs/1208.2447v1
 </code></pre></div>
+
 
 <p>Pixel intensities and star sizing are taken from a reference image; however,
 the ideal model for a star is a point light source. Noise levels are also taken
 from the reference image by masking out stars and then using the remaining
 variation to fit a Gaussian</p>
+
 <p>Open question: Would it be helpful to perform some sort of sub-pixel
 optimization for star pose? I'm not sure what this would get me for my goal,
 but it seems interesting. In the images shown, the scale of stars for an
 in-motion exposure seems to blur over multiple pixels anyway, so I don't know
 if identifying a sub-pixel is as helpful for this use case</p>
-<div class="codehilite"><pre><span/><code><span class="nv">TFT</span>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">TFT</span>
 <span class="ss">(</span><span class="mi">0</span>.<span class="mi">556</span><span class="ss">)</span><span class="w"> </span><span class="nv">Conceptual</span><span class="w"> </span><span class="nv">Design</span><span class="w"> </span><span class="nv">on</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">Field</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">View</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">Celestial</span><span class="w"> </span><span class="nv">Navigation</span><span class="w"> </span><span class="nv">Systems</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nv">Maritime</span><span class="w"> </span><span class="nv">Autonomous</span><span class="w"> </span><span class="nv">Surface</span><span class="w"> </span><span class="nv">Ships</span><span class="w"> </span><span class="nv">https</span>:<span class="o">//</span><span class="nv">arxiv</span>.<span class="nv">org</span><span class="o">/</span><span class="nv">abs</span><span class="o">/</span><span class="mi">2408</span>.<span class="mi">15765</span><span class="nv">v1</span>
 </code></pre></div>
+
 
 <blockquote>
 <p>One may be able to determine an appropriate magnitude threshold for the observability of stars in-flight and bias the calibration towards the brighter stars, which are more likely to be detected.</p>
 </blockquote>
+
 <h1 id="lens-distortion">Lens Distortion<a class="headerlink" href="#lens-distortion" title="Permanent link">¶</a></h1>
+
 <p>Lens distortion may also be included in the model. Lens distortion models are typically
 non-linear, and expressed as a function of displacement from the principal point. Various
 models exist for lens distortion, and should be chosen according to the level of precision
 required [18]. If using a lens distortion model, this should be applied after the star is
 rendered, so as to capture the resultant eccentricities from the distortion.</p>
+
 <p>Reference 18: Tang, Z.; Von Gioi, R.G.; Monasse, P.; Morel, J.M. A precision analysis of camera distortion models. IEEED 2017, 26, 2694–2704.</p>
+
 <h1 id="motion-effects">Motion Effects<a class="headerlink" href="#motion-effects" title="Permanent link">¶</a></h1>
+
 <p>Spherical linear interpolation between quaternions is used to supersample the
 known states to get 5 millisecond time steps, which can be aggregated across
 the exposure time to composite a blurred motion</p>
+
 <h1 id="off-topic">Off Topic<a class="headerlink" href="#off-topic" title="Permanent link">¶</a></h1>
+
 <p>The tools for thought output surfaced some interesting papers that ultimately
 didn't cover the topics I was looking for at the time</p>
+
 <h2 id="tft">TFT<a class="headerlink" href="#tft" title="Permanent link">¶</a></h2>
-<div class="codehilite"><pre><span/><code><span class="ss">(</span><span class="mi">0</span>.<span class="mi">590</span><span class="ss">)</span><span class="w"> </span><span class="nv">RoNIN</span>:<span class="w"> </span><span class="nv">Robust</span><span class="w"> </span><span class="nv">Neural</span><span class="w"> </span><span class="nv">Inertial</span><span class="w"> </span><span class="nv">Navigation</span><span class="w"> </span><span class="nv">in</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">Wild</span>:<span class="w"> </span><span class="nv">Benchmark</span>,
+
+<div class="codehilite"><pre><span></span><code><span class="ss">(</span><span class="mi">0</span>.<span class="mi">590</span><span class="ss">)</span><span class="w"> </span><span class="nv">RoNIN</span>:<span class="w"> </span><span class="nv">Robust</span><span class="w"> </span><span class="nv">Neural</span><span class="w"> </span><span class="nv">Inertial</span><span class="w"> </span><span class="nv">Navigation</span><span class="w"> </span><span class="nv">in</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">Wild</span>:<span class="w"> </span><span class="nv">Benchmark</span>,
 <span class="nv">Evaluations</span>,<span class="w"> </span><span class="nv">and</span><span class="w"> </span><span class="nv">New</span><span class="w"> </span><span class="nv">Methods</span><span class="w"> </span><span class="nv">https</span>:<span class="o">//</span><span class="nv">arxiv</span>.<span class="nv">org</span><span class="o">/</span><span class="nv">abs</span><span class="o">/</span><span class="mi">1905</span>.<span class="mi">12853</span><span class="nv">v1</span>
 <span class="nv">Preview</span>:
 <span class="w">  </span><span class="nv">This</span><span class="w"> </span><span class="nv">paper</span><span class="w"> </span><span class="nv">sets</span><span class="w"> </span><span class="nv">a</span><span class="w"> </span><span class="nv">new</span><span class="w"> </span><span class="nv">foundation</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nv">data</span><span class="o">-</span><span class="nv">driven</span><span class="w"> </span><span class="nv">inertial</span><span class="w"> </span><span class="nv">navigation</span><span class="w"> </span><span class="nv">research</span>,<span class="w"> </span><span class="nv">where</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">task</span><span class="w"> </span><span class="nv">is</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">estimation</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">positions</span><span class="w"> </span><span class="nv">and</span><span class="w"> </span><span class="nv">orientations</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">a</span><span class="w"> </span><span class="nv">mov</span>...
@@ -139,7 +167,9 @@ didn't cover the topics I was looking for at the time</p>
 <span class="w">  </span><span class="nv">Underwater</span><span class="w"> </span><span class="nv">visual</span><span class="o">-</span><span class="nv">inertial</span><span class="w"> </span><span class="nv">navigation</span><span class="w"> </span><span class="nv">is</span><span class="w"> </span><span class="nv">challenging</span><span class="w"> </span><span class="nv">due</span><span class="w"> </span><span class="nv">to</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">poor</span><span class="w"> </span><span class="nv">visibility</span><span class="w"> </span><span class="nv">and</span><span class="w"> </span><span class="nv">presence</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">outliers</span><span class="w"> </span><span class="nv">in</span><span class="w"> </span><span class="nv">underwater</span><span class="w"> </span><span class="nv">environments</span>.<span class="w"> </span><span class="nv">The</span><span class="w"> </span><span class="nv">navigation</span><span class="w"> </span><span class="nv">pe</span>...
 </code></pre></div>
 
+
 <h2 id="arxiv-search">arXiv search<a class="headerlink" href="#arxiv-search" title="Permanent link">¶</a></h2>
+
 <p>"Online Self-Calibration for Visual-Inertial Navigation Systems: Models, Analysis and Degeneracy"
 <a href="https://arxiv.org/abs/2201.09170">https://arxiv.org/abs/2201.09170</a></p>
   </div><!-- /.entry-content -->

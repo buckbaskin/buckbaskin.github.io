@@ -56,32 +56,43 @@ te.css" />
 model is now available for inclusion into new models and use as a reference for
 implementing future models. This post covers some of the aspects of the design
 and development that didn't make it into the final design and feature.</p>
+
 <p>If you're interested in the reference model, you can read the
 <a href="/blog/strapdown-imu-reference-model-new-formak-feature.html">launch announcement</a>.</p>
+
 <p>Pull Request: <a href="https://github.com/buckbaskin/formak/pull/19">#19</a></p>
+
 <p>Commit: <a href="https://github.com/buckbaskin/formak/tree/16ba541e799dfe1b289618a7b27ec48847191172">16ba541</a></p>
+
 <h1 id="the-rotation-class">The Rotation Class<a class="headerlink" href="#the-rotation-class" title="Permanent link">¶</a></h1>
+
 <p>A few days into the project I decided it'd be a good idea to develop a general
 purpose Rotation class that could serve as a simple conceptual object that
 could also be easily be compiled into different representations for any model.</p>
+
 <p>This was mostly an exercise in learning that I should do a bit of searching
 around before I make such an attempt. I spent three weeks making this class,
 testing it to a 80% level of completion, then refactoring to pull it out and
 replace it with the
 <a href="https://docs.sympy.org/latest/modules/algebras.html">Sympy Quaternion</a> class
 that offered the same feature set but in working order and with tests.</p>
+
 <p>N.B. Scipy also has a 
 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.html">Rotation class</a></p>
+
 <h1 id="pytest-features">Pytest Features<a class="headerlink" href="#pytest-features" title="Permanent link">¶</a></h1>
+
 <p>Pytest has functionality for
 <a href="https://docs.pytest.org/en/6.2.x/skipping.html">skipping failing tests</a>. It
 also supports marking tests as
 <a href="https://docs.pytest.org/en/6.2.x/skipping.html#xfail-mark-test-functions-as-expected-to-fail"><code>xfail</code></a>,
 which will run the test and then fail the test run if the test passes.</p>
-<div class="codehilite"><pre><span/><code><span class="nv">@pytest</span><span class="p">.</span><span class="n">mark</span><span class="p">.</span><span class="n">xfail</span>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">@pytest</span><span class="p">.</span><span class="n">mark</span><span class="p">.</span><span class="n">xfail</span>
 <span class="n">def</span><span class="w"> </span><span class="n">test_function</span><span class="p">()</span><span class="err">:</span>
 <span class="w">    </span><span class="p">...</span>
 </code></pre></div>
+
 
 <p>Pytest also supports
 <a href="https://docs.pytest.org/en/7.1.x/example/parametrize.html">parameterized tests</a>
@@ -90,16 +101,20 @@ representations (Euler angles, rotation matrices and quaternions), I could use
 the feature to easily run the same test across all representations to make sure
 it passed. It leads to nicely formatted test outputs (until you multiply your
 failures then there's just too much text scrolling by).</p>
+
 <p>Abridged Code:</p>
-<div class="codehilite"><pre><span/><code><span class="n">REPRESENTATIONS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="n">"quaternion", "matrix", "euler"</span><span class="o">]</span>
+
+<div class="codehilite"><pre><span></span><code><span class="n">REPRESENTATIONS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="n">"quaternion", "matrix", "euler"</span><span class="o">]</span>
 
 <span class="nv">@pytest</span><span class="p">.</span><span class="n">mark</span><span class="p">.</span><span class="n">parametrize</span><span class="p">(</span><span class="ss">"representation"</span><span class="p">,</span><span class="w"> </span><span class="n">REPRESENTATIONS</span><span class="p">)</span>
 <span class="n">def</span><span class="w"> </span><span class="n">test_principal_axis</span><span class="p">(</span><span class="n">representation</span><span class="p">)</span><span class="err">:</span>
 <span class="w">    </span><span class="p">...</span>
 </code></pre></div>
 
+
 <p>Sample Output:</p>
-<div class="codehilite"><pre><span/><code><span class="o">===========================</span><span class="w"> </span><span class="n">short</span><span class="w"> </span><span class="n">test</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="o">============================</span>
+
+<div class="codehilite"><pre><span></span><code><span class="o">===========================</span><span class="w"> </span><span class="n">short</span><span class="w"> </span><span class="n">test</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="o">============================</span>
 <span class="n">FAILED</span><span class="w"> </span><span class="n">py</span><span class="o">/</span><span class="n">test</span><span class="o">/</span><span class="n">unit</span><span class="o">/</span><span class="n">rotation_test</span><span class="p">.</span><span class="nl">py</span><span class="p">:</span><span class="err">:</span><span class="n">test_principal_axis</span><span class="o">[</span><span class="n">matrix</span><span class="o">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">assert</span><span class="w"> </span><span class="k">False</span>
 <span class="n">FAILED</span><span class="w"> </span><span class="n">py</span><span class="o">/</span><span class="n">test</span><span class="o">/</span><span class="n">unit</span><span class="o">/</span><span class="n">rotation_test</span><span class="p">.</span><span class="nl">py</span><span class="p">:</span><span class="err">:</span><span class="n">test_construct_to_output_consistency_euler</span><span class="o">[</span><span class="n">quaternion</span><span class="o">]</span>
 <span class="n">FAILED</span><span class="w"> </span><span class="n">py</span><span class="o">/</span><span class="n">test</span><span class="o">/</span><span class="n">unit</span><span class="o">/</span><span class="n">rotation_test</span><span class="p">.</span><span class="nl">py</span><span class="p">:</span><span class="err">:</span><span class="n">test_construct_to_output_consistency_euler</span><span class="o">[</span><span class="n">matrix</span><span class="o">]</span>
@@ -108,9 +123,12 @@ failures then there's just too much text scrolling by).</p>
 <span class="n">FAILED</span><span class="w"> </span><span class="n">py</span><span class="o">/</span><span class="n">test</span><span class="o">/</span><span class="n">unit</span><span class="o">/</span><span class="n">rotation_test</span><span class="p">.</span><span class="nl">py</span><span class="p">:</span><span class="err">:</span><span class="n">test_construct_to_output_consistency_matrix</span><span class="o">[</span><span class="n">euler</span><span class="o">]</span>
 </code></pre></div>
 
+
 <p>What you don't see here is the absurd amount of log spam I created for
 myself... we'll let that one blow away into the sands of time.</p>
+
 <h1 id="simplify-doesnt-scale">Simplify Doesn't Scale<a class="headerlink" href="#simplify-doesnt-scale" title="Permanent link">¶</a></h1>
+
 <p>Something in Sympy's implementation of the 
 <a href="https://docs.sympy.org/latest/modules/simplify/simplify.html#simplify"><code>simplify</code></a>
 function leads to excessive runtimes for my development machine (on the order

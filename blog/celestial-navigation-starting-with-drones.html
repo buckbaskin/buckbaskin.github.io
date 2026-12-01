@@ -48,30 +48,44 @@ te.css" />
 <a href="https://doi.org/10.3390/drones8110652">"An Algorithm for Affordable Vision-Based GNSS-Denied Strapdown Celestial Navigation"</a>
 came across Hacker News 
 (<a href="https://news.ycombinator.com/item?id=42767797">discussion link</a>),</p>
+
 <p>This post is focused on research starting from the paper but focusing on nearby
 topics. A separate post will review the paper in more detail 
 (<a href="/blog/drafts/an-algorithm-for-affordable-vision-based-gnss-denied-strapdown-celestial-navigation-a-review.html">An Algorithm for Affordable Vision-Based GNSS-Denied Strapdown Celestial Navigation, A Review</a>)</p>
+
 <p>Citation: Teague, S.; Chahl, J. An Algorithm for Affordable Vision-Based GNSS-Denied Strapdown Celestial Navigation. Drones 2024, 8, 11.</p>
+
 <h1 id="paper-references">Paper References<a class="headerlink" href="#paper-references" title="Permanent link">¶</a></h1>
+
 <p>I found the paper's references to be useful in addition to finding the paper
 interesting itself, so I've focused this post on interesting citations and
 adjacent topics as opposed to the paper itself.</p>
+
 <h2 id="the-math">The Math<a class="headerlink" href="#the-math" title="Permanent link">¶</a></h2>
+
 <p>Van Allen, J.A. Basic principles of celestial navigation. Am. J. Phys. 2004, 72, 1418–1424.
 <a href="https://doi.org/10.1119/1.1778391">Link</a></p>
+
 <p>This paper was cited for the math for projecting star observations onto the
 terrestrial sphere</p>
+
 <h2 id="other-celestial-methods">Other Celestial Methods<a class="headerlink" href="#other-celestial-methods" title="Permanent link">¶</a></h2>
+
 <p>Wang, J.; Chun, J. Attitude determination using a single star sensor and a star density table. J. Guid. Control Dyn. 2006, 29, 1329–1338.</p>
+
 <p>This paper was cited as an example of a space application that uses celestial
 positioning for attitude reference</p>
+
 <h2 id="simulation">Simulation<a class="headerlink" href="#simulation" title="Permanent link">¶</a></h2>
+
 <p>Teague, S.; Chahl, J. Imagery synthesis for drone celestial navigation simulation. Drones 2022, 6, 207.
 <a href="https://doi.org/10.3390/drones6080207">DOI</a>
 <a href="/blog/imagery-synthesis-for-drone-celestial-navigation-simulation-a-review.html">Review</a></p>
+
 <p>This paper was used to simulate measurements in the parent paper, including
 testing against motion blur effects and testing the effect of wind conditions
 on accuracy. </p>
+
 <p>I have a few stacked interests in this topic. First, I'd like to create
 simulated imagery of celestial bodies and re-implement the paper. Second, I'd
 like to use the imagery to generate a synthetic map of the celestial sphere and
@@ -79,8 +93,11 @@ connect that to compressive sensing topics to create a compact representation.
 From there I'd like to extend to position estimation and performing that in a
 simulated environment. N.B. The imagery synthesis also covers converting a
 star's database information into the theoretical observed position</p>
+
 <h2 id="star-databases">Star Databases<a class="headerlink" href="#star-databases" title="Permanent link">¶</a></h2>
+
 <p>Wei, X.; Zhang, G.; Jiang, J. Star identification algorithm based on log-polar transform. J. Aerosp. Comput. Inf. Commun. 2009, 6, 483–490.</p>
+
 <p>From the paper: "During the instantiation of the star tracker, a lost-in-space
 log-polar star identification algorithm is used to determine the IDs of each
 star in the frame". This initialization of the star tracker and generic star
@@ -91,44 +108,66 @@ approach to this could be to manage the estimation as a multiple-hypothesis
 filter, where the lost-in-space algorithm generates a new hypothesis at a
 regular cadence and the top N most likely hypothesis are maintained for ongoing
 estimation.</p>
+
 <p>In addition to what's cited by the original paper, I also found a
 recommendation for the <a href="https://astronexus.com/projects/hyg">HYG Database</a>
 (also on <a href="https://codeberg.org/astronexus/hyg">Codeberg</a>). From Codeberg</p>
+
 <blockquote>
 <p>HYG combines every identifiable star in the HIPPARCOS, Yale Bright Star, and Gliese (nearby star) catalogs into a combined dataset of the stars' currently best-known positions, brightnesses, spectral types, and various additional catalog IDs such as traditional names and Bayer designations.</p>
 </blockquote>
+
 <h1 id="tools-for-thought-related-papers">Tools for thought related papers<a class="headerlink" href="#tools-for-thought-related-papers" title="Permanent link">¶</a></h1>
+
 <p>This content was surfaced by integrating with my own tools that search
 arXiv.org to help find interesting and related content.</p>
+
 <h2 id="history-of-celestial-navigation">History of Celestial Navigation<a class="headerlink" href="#history-of-celestial-navigation" title="Permanent link">¶</a></h2>
+
 <p>The beginning of celestial navigation 
 <a href="https://arxiv.org/abs/2209.02371v1">https://arxiv.org/abs/2209.02371v1</a></p>
+
 <h2 id="celestial-navigation-system-design">Celestial Navigation System Design<a class="headerlink" href="#celestial-navigation-system-design" title="Permanent link">¶</a></h2>
+
 <p>Conceptual Design on the Field of View of Celestial Navigation Systems for Maritime Autonomous Surface Ships <a href="https://arxiv.org/abs/2408.15765v1">https://arxiv.org/abs/2408.15765v1</a></p>
+
 <p>Orbit Estimation Using a Horizon Detector in the Presence of Uncertain Celestial Body Rotation and Geometry <a href="https://arxiv.org/abs/1804.04401v2">https://arxiv.org/abs/1804.04401v2</a></p>
+
 <h2 id="compressive-sensing-for-efficient-representation">Compressive Sensing for Efficient Representation<a class="headerlink" href="#compressive-sensing-for-efficient-representation" title="Permanent link">¶</a></h2>
+
 <p>Compressive Sensing with Local Geometric Features <a href="https://arxiv.org/abs/1208.2447v1">https://arxiv.org/abs/1208.2447v1</a></p>
+
 <p>Taking from the abstract:</p>
+
 <blockquote>
 <p>We propose a framework for compressive sensing of images with local distinguishable objects, such as stars, and apply it to solve a problem in celestial navigation. Specifically, let x be an N-pixel real-valued image, consisting of a small number of local distinguishable objects plus noise. Our goal is to design an m-by-N measurement matrix A with m &lt;&lt; N, such that we can recover an approximation to x from the measurements Ax. </p>
 </blockquote>
+
 <p>This seems like an immediately useful application for finding an efficient
 representation of different views of the sky. Without the 
 <a href="/blog/tools-for-thought-and-discovery.html">tools for thought</a> script, I
 was only peripherally aware of compressive sensing and would not have thought
 that it related to my interest in celestial navigation.</p>
+
 <p>CELESTIAL: Classification Enabled via Labelless Embeddings with Self-supervised Telescope Image Analysis Learning <a href="https://arxiv.org/abs/2201.08001v1">https://arxiv.org/abs/2201.08001v1</a></p>
+
 <p>This paper covers using extensive (petabytes) of unlabelled data to learn a
 [compressed?] representation of the image class, which feels like it could be
 useful for learning a compressed representation of star observations.</p>
+
 <h2 id="space-vision-applications">Space Vision Applications<a class="headerlink" href="#space-vision-applications" title="Permanent link">¶</a></h2>
+
 <p>AstroVision: Towards Autonomous Feature Detection and Description for Missions to Small Bodies Using Deep Learning <a href="https://arxiv.org/abs/2208.02053v1">https://arxiv.org/abs/2208.02053v1</a></p>
+
 <p>This paper seems interesting if a bit off-topic for Earth-based navigation;
 however, the visual navigation feels like it would overlap with my other
 visual-odometry <a href="/blog/research-areas-for-2025.html">research interests</a></p>
+
 <h1 id="additional-special-issue-topics">Additional Special Issue Topics<a class="headerlink" href="#additional-special-issue-topics" title="Permanent link">¶</a></h1>
+
 <p>Paper by the MDPI journal Drones, specifically a special issue on 
 <a href="https://www.mdpi.com/journal/drones/special_issues/uav_navori">Drones Navigation and Orientation</a></p>
+
 <p>... Written with 
 <a href="/blog/tools-for-thought-and-discovery.html">tools for thought</a> to help
 connect to new ideas I wouldn't have found otherwise</p>

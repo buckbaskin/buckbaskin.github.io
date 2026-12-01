@@ -48,46 +48,66 @@ te.css" />
          title="Permalink to Factor Graphs and GTSAM - Review">permalink</a></p>
     <p>Reviewing <a href="https://gtsam.org/tutorials/intro.html">Factor Graphs and GTSAM</a> by
 the GTSAM project to learn key concepts for working with factor graphs.</p>
+
 <blockquote>
 <p>This is an updated version of the 2012 tech-report <a href="http://borg.cc.gatech.edu/sites/edu.borg/files/downloads/gtsam.pdf">Factor Graphs and GTSAM: A Hands-on Introduction</a> by <a href="http://frank.dellaert.com/">Frank Dellaert</a>. A more thorough introduction to the use of factor graphs in robotics is the 2017 article <a href="https://dellaert.github.io/files/Dellaert17fnt.pdf">Factor graphs for robot perception</a> by Frank Dellaert and Michael Kaess.</p>
 </blockquote>
+
 <p>Related Papers: More of this application layer:</p>
+
 <ul>
 <li><a href="https://navi.ion.org/content/navi/71/3/navi.653.full.pdf">Factor Graphs for Navigation Applications: A Tutorial</a></li>
 <li><a href="https://dellaert.github.io/20S-8803MM/Readings/Dellaert17fnt.pdf">Factor Graphs for Robot Perception</a></li>
 <li>Nister et al 2004 → Visual Odometry → Nistér, D., Naroditsky, O., and Bergen, J., "Visual Odometry", in IEEE Conf. on Computer Vision and Pattern Recognition (CVPR) vol. 1, (2004), pp. 652-659.</li>
 <li>Davison 2003 → Visual SLAM → Davison, A.J., "Real-Time Simultaneous Localisation and Mapping with a Single Camera", in Intl. Conf. on Computer Vision (ICCV) (2003), pp. 1403-1410.</li>
 </ul>
+
 <p>Related Papers: Adjacent Ideas:</p>
+
 <ul>
 <li><a href="https://arxiv.org/pdf/2310.16985">TinyMPC: Model-Predictive Control on Resource-Constrained Microcontrollers, tick tock iteration</a></li>
 <li><a href="ttk">On-Manifold Preintegration for Real-Time Visual Inertial Odometry</a></li>
 </ul>
+
 <p>Related Papers: Digging Deeper</p>
+
 <ul>
 <li><a href="https://people.duke.edu/~hpgavin/ce281/lm.pdf">The Levenberg-Marquardt algorithm for nonlinear least squares curve-fitting problems</a>
 -<a href="https://people.csail.mit.edu/kaess/pub/Kaess09ras.pdf">Covariance Recovery from a Square Root Information Matrix for Data Association</a></li>
 </ul>
+
 <h2 id="section-1-overview">Section 1: Overview<a class="headerlink" href="#section-1-overview" title="Permanent link">¶</a></h2>
-<hr/>
+
+<hr>
+
 <h3 id="fragment-idea-algorithm-evaluation">Fragment: Idea: Algorithm Evaluation<a class="headerlink" href="#fragment-idea-algorithm-evaluation" title="Permanent link">¶</a></h3>
+
 <ul>
 <li>Use existing algorithm as accuracy reference, then demonstrate reduced compute time?</li>
 </ul>
-<hr/>
+
+<hr>
+
 <p>Key idea:</p>
+
 <blockquote>
 <p>A factor graph, however, is a <strong>bipartite graph</strong> consisting of <strong>factors</strong> connected to <strong>variables</strong>. The <strong>variables</strong> represent the unknown random variables in the estimation problem, whereas the <strong>factors</strong> represent probabilistic constraints on those variables, derived from measurements or prior knowledge.</p>
 </blockquote>
+
 <p><strong>Q</strong>: how to represent physical motion constraints / time system evolution model?</p>
+
 <ul>
 <li><strong>A</strong>: Odometry Binary Factors + noise</li>
 </ul>
+
 <p><strong>Q</strong>: how to represent sensor models, sensor constraints? Some bytes/float from sensor implies some projection to a state [unknown random variables]</p>
+
 <ul>
 <li><strong>A</strong>: Sensor Unary Factors + noise, where the specific factor is partially evaluated with the given sensor reading</li>
 </ul>
+
 <p><strong>Q</strong>: How does uncertainty models play a role here? e.g. expecting that there’s noisy motion evolution over time and sensor data is only probably approximate</p>
+
 <ul>
 <li><strong>A</strong>: Each factor has a noise model (inverse confidence weighting)</li>
 <li><strong>sub Q</strong>: How do you do this for gaussian noise? What if you have some other distribution (e.g. binary)<ul>
@@ -99,11 +119,15 @@ the GTSAM project to learn key concepts for working with factor graphs.</p>
 </ul>
 </li>
 </ul>
-<hr/>
+
+<hr>
+
 <h3 id="fragment-idea-how-to-do-uncertain-association-in-a-factor-graph">Fragment: Idea: How to do uncertain association in a factor graph<a class="headerlink" href="#fragment-idea-how-to-do-uncertain-association-in-a-factor-graph" title="Permanent link">¶</a></h3>
+
 <p><strong>Q</strong>: How do you encode that the place recognition / loop closure might not be
 accurate? e.g. in a grid world without many unique features, you may only
 sometimes identify the correct loop closure.</p>
+
 <ul>
 <li><strong>Hypothesis:</strong> The probability of correctly identifying the loop closure can be estimated by the K-nearest-neighbors of the currently observed vector. The most likely loop closure is the single hypothesis for loop closure.<ul>
 <li>If you look at the top 5 you can calculate something like a <a href="https://en.wikipedia.org/wiki/Gini_coefficient">Gini Coefficient</a> where the probability of the loop closure is low if all of the top 5 have about the same distance then it’s low probability but if one is obviously the only close case then it’s high probability.</li>
@@ -113,30 +137,41 @@ sometimes identify the correct loop closure.</p>
 <li><strong>Hypothesis:</strong> pick a vector space such that a human doing a SE(3) rotation and translation (affine translation) would think small distances look the same and a non-matching rotation doesn’t look the same. Maybe do something like a RANSAC minimization of the visual projection onto a view sphere, etc to quantitatively do that? What about views of things that are conceptually close but maybe not visually aligned [e.g. very large rotation around a building that’s illuminated differently because of low sun angle]?</li>
 <li><strong>Question</strong>: How could you include loose topographical constraints here? Especially if you have multiple hypothesis for how the topographical connects without a clear metric connection (e.g. you don’t observe many landmarks for a while so you only have maybe very biased/noisy odometry to connect)</li>
 </ul>
+
 <p><strong>Concept</strong>: add a variable that represents a decision between 1 of 2 or 1 of N
 associations, then do multiple directed edges from observation to robot state.
 Optimize the decision variable towards picking one association. When multiple
 are probable, you optimize the joint probability of the observations via the
 factor graph. As one becomes most probable, you're optimizing as if that
 association is most certain.</p>
+
 <ul>
 <li>Risk: Multiple local minima, convergence of factor graph solver</li>
 <li>Risk: Compute time</li>
 </ul>
-<hr/>
-<hr/>
+
+<hr>
+
+<hr>
+
 <h3 id="fragment-idea-factor-graph-cooperative-handoff-with-ekfs">Fragment: Idea: Factor Graph cooperative handoff with EKFs<a class="headerlink" href="#fragment-idea-factor-graph-cooperative-handoff-with-ekfs" title="Permanent link">¶</a></h3>
+
 <ul>
 <li>Idea Version 1: Solve for an EKF that most accurately replicates the factor graph outcome across all time steps. Initial states, motion model, motion noise, sensor model, sensor noise, etc.</li>
 <li>Idea Version 2: Solve for an EKF that most accurately represents the expected next time steps as part of the factor graph solution. How do you set up a known EKF model to most accurately model the noise for an unknown roll out (say 1 second after the factor graph horizon)</li>
 <li>Idea Version 3: Given memoized EKF updates since the last factor graph solution, how can you use that information to speed up convergence of the factor graph algorithm?</li>
 </ul>
+
 <p>...</p>
+
 <p>Code: <code>Marginals marginals(graph, result);</code></p>
+
 <p><strong>Q</strong>: This calculation is done by running a function on the graph and the result. What is the algorithm to recover the marginals?</p>
+
 <ul>
 <li><strong>A</strong>: <a href="https://people.csail.mit.edu/kaess/pub/Kaess09ras.pdf">Covariance Recovery from a Square Root Information Matrix for Data Association</a></li>
 </ul>
+
 <p>Idea follow up: if you’re recovering the marginals, this seems like a good way
 to hand off to an EKF (maybe with some adjustment function to make sure that
 the EKF converges to the expected future marginals). Ideally, this could also
@@ -145,10 +180,15 @@ thing the EKF would do) without necessarily needing to compute all marginals.
 If you can’t do that, then ideally, you can have some previous marginal and
 incrementally update. You could also solve for the best EKF configuration as
 part of factors and variables in the graph.</p>
+
 <p><strong>Idea</strong>: You could also handoff to model-based extrapolation [hopefully fast to compute and accurate enough for short time periods] or low pass filtering [low compute use, maybe with longer accuracy window than extrapolation and less compute than EKF]</p>
-<hr/>
-<hr/>
+
+<hr>
+
+<hr>
+
 <h3 id="fragment-q-how-to-make-factor-graphs-anytime-algorithm">Fragment: Q: How to make factor graphs anytime algorithm?<a class="headerlink" href="#fragment-q-how-to-make-factor-graphs-anytime-algorithm" title="Permanent link">¶</a></h3>
+
 <ul>
 <li>What about resumable, checkpointable [maybe already the case]?<ul>
 <li>Hypothesis: I think this would require externalizing the iteration logic to terminate for convergence or time and allow for storing the most recently fully-completed <code>Values</code></li>
@@ -158,25 +198,37 @@ part of factors and variables in the graph.</p>
 <li>data oriented design patterns seem possibly helpful here? <a href="https://www.dataorienteddesign.com/dodmain/node16.html">https://www.dataorienteddesign.com/dodmain/node16.html</a> or <a href="https://www.dataorienteddesign.com/dodbook/">https://www.dataorienteddesign.com/dodbook/</a></li>
 <li>What about constant memory? Sublinear memory usage? The sparsity of the graph/computation already helps here (so we’re somewhere less than quadratic in all the elements [fully connected graph] and then the bipartite structure helps reduce the constant factor any element only connects to “half” the graph at most)</li>
 </ul>
-<hr/>
+
+<hr>
+
 <blockquote>
 <p>GTSAM exploits sparsity to be computationally efficient. Typically measurements only provide information on the relationship between a handful of variables, and hence the resulting factor graph will be sparsely connected.</p>
 </blockquote>
+
 <p>Starting mental model: some unknown process from an unknown starting state evolves over time. At each time, the state generates a measurement based only on the state at that time. This is the Bayes Network.</p>
+
 <p>We then observe the measurements and want to find the most probable sequence of states that generated those measurements.</p>
+
 <p>Setup: Markov chain of 3 hidden states and 3 measurements generates 6 <strong>factors</strong>:</p>
+
 <ul>
 <li>initial condition</li>
 <li>2 transitions (state X1 to X2, X2 to X3)</li>
 <li>3 measurements (from Z1 to X1, etc), “likelihood factors”</li>
 </ul>
+
 <p><strong>Q</strong>: what are the variables then?</p>
+
 <ul>
 <li><strong>A</strong>: the variables are the unknown states X1, X2, X3</li>
 </ul>
+
 <p><strong>Objective</strong> / Minimization / Maximization: Maximize the value of the graph. The value is the product of all factors <code>f</code> of their associated variables. </p>
-<hr/>
+
+<hr>
+
 <h3 id="fragment-idea-can-you-partition-a-factor-graph-problem-then-solve-so-that-the-solution-is-a-function-of-the-initial-state">Fragment: Idea: Can you partition a factor graph problem, then solve so that the solution is a function of the initial state?<a class="headerlink" href="#fragment-idea-can-you-partition-a-factor-graph-problem-then-solve-so-that-the-solution-is-a-function-of-the-initial-state" title="Permanent link">¶</a></h3>
+
 <ul>
 <li>e.g. break the problem down into 4 problems [map], then solve the last 3 problems with the solution a function of the initial state, then solve the first one, which gives the solution that’s the input to the second one, which gives the input to the third, which gives the input to the 4th and that reduces to the final answer
 Hypothesis: is the problem more tractable if you provide a fixed region where the unknown could be in? Say you condition the solution to be in the region of a previous iteration’s solution?</li>
@@ -187,35 +239,54 @@ Hypothesis: If you can partition an arbitrary number of times, this could mean t
 </ul>
 </li>
 </ul>
-<hr/>
+
+<hr>
+
 <h2 id="section-2-modeling-robot-motion">Section 2 - Modeling Robot Motion<a class="headerlink" href="#section-2-modeling-robot-motion" title="Permanent link">¶</a></h2>
+
 <p>Simple example, linear chain:</p>
+
 <ul>
 <li>f0(x1) encoding initially known information (prior), “unary factor”</li>
 <li>f1(x1, x2; o1) “binary factor” of the transition from x1 to x2 given an odometry measurement o1</li>
 <li>f2(x2, x3; o2) “binary factor” of the transition from x2 to x3 given an odometry measurement o2</li>
 </ul>
+
 <p><strong>Q</strong>: Are these odometry measurements treated as “given” or “global”? I’m not quite putting my wording right for the question I’m trying to ask. Are these pre-integrated terms (based on my mental model of pre-integration and maybe not the actual paper)?</p>
+
 <ul>
 <li><strong>A</strong>: Yes, this would be motion from wheel encoders, etc. See also <a href="https://gtsam.org/notes/imu-factor/">The Preintegrated IMU Factor</a></li>
 </ul>
+
 <p>Note: explicit typing for a prior that is known ahead of time and constrains a single state <code>PriorFactor</code> </p>
+
 <p>Note: It seems like the variables are just represented as integers? Yes, and there are helpers to track nicer names for the integers</p>
+
 <p>Neat: They use shared pointers to do an approximation of common subexpression elimination: For example: if you re-use the same noise model for multiple factors, then you can point them all at the same noise model shared pointer and not have to reallocate it, etc.</p>
-<hr/>
+
+<hr>
+
 <h3 id="fragments-idea-factor-graph-dsl-interface">Fragments: Idea: Factor Graph DSL interface<a class="headerlink" href="#fragments-idea-factor-graph-dsl-interface" title="Permanent link">¶</a></h3>
+
 <p>General idea: define an alternate [modern?] C++ interface to the GTSAM math</p>
+
 <p><strong>Aside</strong>: the example code sets up shared pointers, which seems like it could lead to lots of runtime memory allocation when setting up and evolving the graph. Could this potentially be an area to minimize, e.g. by setting up an arena of maximum size and pre-allocate or setting up equivalent math but with a fixed ahead-of-time statically-allocated memory structure?</p>
+
 <ul>
 <li>Goal: statically allocate the graph and compress memory footprint into a contiguous block, hoping to show improved performance by reduced memory access and removing memory allocation/deallocation from the loop</li>
 <li>Hypothesis: I can make a new frontend but still call the underlying math</li>
 <li>Hypothesis: This static allocation / known structure could unlock some interesting common-subexpression-elimination opportunities to increase the speed of the graph</li>
 <li>Hypothesis: If you're laying out memory structurally, could you make it cache-line-aware or cache-oblivious in how you lay out terms so you maximize parallel processing and hot L1, etc. data reuse?</li>
 </ul>
+
 <p><strong>Aside</strong>: it seems like a DSL that constexpr compiles itself could be helpful to pull errors to compile time? e.g. what if you use different shapes for assumptions about the integers in the graph, like saying you assume one state is Pose2d for its prior but then the binary factor to the next state assumes it’s Pose3d?</p>
+
 <p><strong>Hypothesis</strong> for an alternate wrapper: When assembling the graph at compile time or constraining the graph at compile time, try to avoid an arbitrary stack of templates, e.g. <code>Factor&lt;A, Factor&lt;B, Factor&lt;C, …&gt;&gt;&gt;</code> if you can instead do something like <code>array&lt;Factor&gt;{A, B, C, ...}</code> ?</p>
-<hr/>
+
+<hr>
+
 <h3 id="section-23-factor-graphs-vs-values">Section 2.3 Factor Graphs vs Values<a class="headerlink" href="#section-23-factor-graphs-vs-values" title="Permanent link">¶</a></h3>
+
 <blockquote>
 <p>At this point it is instructive to emphasize two important design ideas underlying GTSAM:</p>
 <ol>
@@ -223,127 +294,200 @@ Hypothesis: If you can partition an arbitrary number of times, this could mean t
 <li>A factor graph in GTSAM is just the specification of the probability density P(X|Z) , and the corresponding <strong>FactorGraph</strong> class and its derived classes <strong>do not ever contain a “solution”</strong>. Rather, there is a separate type <strong>Values</strong> that is used to specify specific values for (in this case) x1, x2, x3, which can then be used to evaluate the probability (or, more commonly, the error) associated with particular values.</li>
 </ol>
 </blockquote>
+
 <p><strong>Q</strong>: What's their take on why not filtering?</p>
+
 <p><strong>Neat:</strong> Incremental Inference sounds just up my alley</p>
+
 <blockquote>
 <p>[W]hen designing GTSAM we took a functional approach of classes corresponding to mathematical objects, which are usually immutable.</p>
 </blockquote>
+
 <p>Example optimization pseudocode/ideal loop:</p>
+
 <ul>
 <li>Set up <code>FactorGraph</code> data structure with probability distribution</li>
 <li>Set up <code>Values</code> data structure with initial guess</li>
 <li>Optimize, given a graph</li>
 <li>Get a new <code>Values</code> result</li>
 </ul>
+
 <p>Example optimization algorithm: Levenberg-Marquardt</p>
+
 <ul>
 <li><a href="https://people.duke.edu/~hpgavin/ce281/lm.pdf">The Levenberg-Marquardt algorithm for nonlinear least squares curve-fitting problems</a></li>
 </ul>
+
 <p>Nice: the optimization algorithm is plug-and-play instead of assuming one algorithm. The optimization algorithm is also immutable-functional (given the values and graph, run through an optimizer function and get a new set of optimized values)</p>
+
 <h3 id="section-25-full-posterior-inference">Section 2.5 Full Posterior Inference<a class="headerlink" href="#section-25-full-posterior-inference" title="Permanent link">¶</a></h3>
+
 <blockquote>
 <p>GTSAM can also be used to calculate [an approximate] covariance matrix for each pose after incorporating the information from all measurements</p>
 </blockquote>
+
 <p>Nice 🙂</p>
+
 <blockquote>
 <p>GTSAM only computes a Gaussian approximation to the true underlying posterior.</p>
 </blockquote>
+
 <p>Code: <code>Marginals marginals(graph, result);</code></p>
+
 <p><strong>Q</strong>: This calculation is done by running a function on the graph and the result. What is the algorithm to recover the marginals?</p>
+
 <ul>
 <li><strong>A</strong>: <a href="https://people.csail.mit.edu/kaess/pub/Kaess09ras.pdf">Covariance Recovery from a Square Root Information Matrix for Data Association</a></li>
 </ul>
+
 <blockquote>
 <p>An important fact to note when interpreting these numbers is that covariance matrices are given in relative coordinates, not absolute coordinates. This is because internally GTSAM optimizes for a change with respect to a linearization point, as do all nonlinear optimization libraries.</p>
 </blockquote>
+
 <p>A nice result that you see with the odometry-only example is that uncertainty <code>Maringals</code> grows over time</p>
+
 <h2 id="section-3-robot-localization">Section 3 Robot Localization<a class="headerlink" href="#section-3-robot-localization" title="Permanent link">¶</a></h2>
+
 <p>Use <code>Unary Measurement Factors</code> to introduce external measurements</p>
+
 <p><strong>Q</strong>: why not use measurements for odometry?</p>
+
 <ul>
 <li><strong>A</strong>: I guess you have to use something for odometry, be it measured with a clock (dt) + a motion model or measured with a wheel encoder, etc</li>
 </ul>
+
 <p>Unary measurement factors depend only on the current state/pose of the robot: GPS readings, correlation of laser-range finder to existing map</p>
+
 <p><strong>Q</strong>: can you optimize non-gaussian noise models?</p>
+
 <ul>
 <li><strong>A</strong>: I haven't been able to find documentation for this. Perhaps if you can represent things as a projection to Gaussians and factor error models then you can approximate it as a non-Gaussian distribution.</li>
 </ul>
+
 <p>Construct noise model by partially evaluating a likelihood function of the measurement <code>m</code> and the unknown variable <code>q</code>. Internally it includes the measurement model <code>h(q)</code> and then you partially evaluate/compile in the measurement to get a function that calculates the likelihood based on the unknown variable <code>q</code>. By default this seems like it’s doing least squares minimizing error squared.</p>
+
 <p><strong>Q</strong>: I don’t fully get the example that’s being worked here. It is populating a H matrix if it’s provided,</p>
+
 <ul>
 <li><strong>A</strong>: Perhaps this is providing a Hessian matrix of partial derivatives to aid in the optimization calculation if the structure of the optimization at the current linearization point is known. This would be the Hessian for the measurement model <code>h</code> , I think?</li>
 </ul>
+
 <p>Real Answer (that lines up with my guess):</p>
+
 <blockquote>
 <p>Importantly, because we want to use this factor for nonlinear optimization (see e.g., Dellaert and Kaess 2006 for details), whenever the optional argument H is provided, a Matrix reference, the function should assign the Jacobian of h(q) to it, evaluated at the provided value for q</p>
 </blockquote>
+
 <p><strong>Q</strong>: I don’t understand their note about the exponential map</p>
+
 <blockquote>
 <p>Important Note
 Many of our users, when attempting to create a custom factor, are initially surprised at the Jacobian matrix not agreeing with their intuition. For example, above you might simply expect a 2×3 diagonal matrix. This would be true for variables belonging to a vector space. However, in GTSAM we define the Jacobian more generally to be the matrix H such that h(qeξˆ)≈h(q)+Hξ where ξ=(δx,δy,δθ) is an incremental update and expξˆ is the exponential map for the variable we want to update, In this case q∈SE(2) , where SE(2) is the group of 2D rigid transforms, implemented by Pose2.</p>
 </blockquote>
+
 <p>First order understanding is that it’s something like “all the partial derivatives”, maybe this is what I was already doing with sympy without recognizing the language for it?</p>
+
 <p>Note: also in the boost::make_shared world, I wonder if it is compatible with the new standard shared_ptr</p>
-<hr/>
+
+<hr>
+
 <h3 id="fragment-idea-integrate-formak-with-gtsam-to-generate-factors">Fragment: Idea: Integrate FormaK with GTSAM to generate factors<a class="headerlink" href="#fragment-idea-integrate-formak-with-gtsam-to-generate-factors" title="Permanent link">¶</a></h3>
+
 <p>I could also do some <a href="https://github.com/buckbaskin/formak">FormaK</a> integrations where a custom factor is generated that uses sympy and some <em>waves magic wand</em> to generate the custom factors for you. Then you can get an executor type pattern that assembles a FactorGraph for you as data comes in (e.g. unbounded, a fixed/constrained memory size, fixed/constrained factor size, fixed/constrained variable size, something dynamic based on compute time?)</p>
-<hr/>
+
+<hr>
+
 <h2 id="section-4-poseslam">Section 4 PoseSLAM<a class="headerlink" href="#section-4-poseslam" title="Permanent link">¶</a></h2>
+
 <blockquote>
 <p>The simplest instantiation of a SLAM problem is PoseSLAM, which avoids building an explicit map of the environment.</p>
 </blockquote>
+
 <p>Model: odometry and then 2D lidar, which constrains pose to pose motion (lidar odometry) and loop closure (place recognition)</p>
-<hr/>
+
+<hr>
+
 <h3 id="fragment-idea-how-do-generative-models-overlap-with-place-recognition">Fragment: Idea: How do Generative Models Overlap with Place Recognition<a class="headerlink" href="#fragment-idea-how-do-generative-models-overlap-with-place-recognition" title="Permanent link">¶</a></h3>
+
 <p><strong>Aside</strong>: Generative models for identifying the same object viewed from different angles could be helpful for place recognition from multiple angles (close in encoding space)</p>
+
 <ul>
 <li>Q: can you train those online? or can you update a fine-tuning “lens” approach online?</li>
 <li>Extension: generative models for identifying the relative pose of two viewpoints to provide a probabilistic factor constraint</li>
 </ul>
-<hr/>
+
+<hr>
+
 <h2 id="section-5-landmark-based-slam">Section 5: Landmark-based SLAM<a class="headerlink" href="#section-5-landmark-based-slam" title="Permanent link">¶</a></h2>
+
 <p>Map observed landmarks as variables</p>
+
 <p>Robot poses connect to an initial condition and each other via odometry. Landmarks are observed from one or more robot poses which adds binary factors.</p>
+
 <p>The end result gives you uncertainty bounds for the robot poses and landmark poses.</p>
+
 <p>The connections from robot pose to landmarks are bearing/distance estimates, which could also be distance-only or bearing-only?</p>
+
 <h2 id="section-6-structure-from-motion">Section 6: Structure From Motion<a class="headerlink" href="#section-6-structure-from-motion" title="Permanent link">¶</a></h2>
+
 <p>Treat images as unordered, then use a specific reprojection-error factor and a [optionally?] known camera intrinsics K to estimate a camera position and orientation</p>
+
 <p>Note: GTSAM explicitly excludes the data association problem</p>
+
 <p>Note: GTSAM explicitly excludes the initialization problem </p>
+
 <h2 id="section-7-isam-incremental-smoothing-and-mapping">Section 7: iSAM Incremental Smoothing and Mapping<a class="headerlink" href="#section-7-isam-incremental-smoothing-and-mapping" title="Permanent link">¶</a></h2>
+
 <p>New interface for incremental update</p>
+
 <p>Reminder to be careful with initial conditions / initial setup</p>
+
 <h2 id="section-8-more-applications">Section 8: More Applications<a class="headerlink" href="#section-8-more-applications" title="Permanent link">¶</a></h2>
+
 <blockquote>
 <p>8.2 Visual Odometry</p>
 <p>A gentle introduction to vision-based sensing is Visual Odometry (abbreviated VO, see e.g. Nistér et al. (2004)), which provides pose constraints between successive robot poses by tracking or associating visual features in successive images taken by a camera mounted rigidly on the robot. GTSAM includes both C++ and MATLAB example code, as well as VO-specific factors to help you on the way.</p>
 <p>8.3 Visual SLAM</p>
 <p>Visual SLAM (see e.g., Davison (2003)) is a SLAM variant where 3D points are observed by a camera as the camera moves through space, either mounted on a robot or moved around by hand. GTSAM, and particularly iSAM (see below), can easily be adapted to be used as the back-end optimizer in such a scenario.</p>
 </blockquote>
+
 <p>Papers to find:</p>
+
 <ul>
 <li>Introduction to Visual Odometry: Nister et al 2004 → Visual Odometry → Nistér, D., Naroditsky, O., and Bergen, J., "Visual Odometry", in IEEE Conf. on Computer Vision and Pattern Recognition (CVPR) vol. 1, (2004), pp. 652-659.</li>
 <li>Davison 2003 → Visual SLAM → Davison, A.J., "Real-Time Simultaneous Localisation and Mapping with a Single Camera", in Intl. Conf. on Computer Vision (ICCV) (2003), pp. 1403-1410.</li>
 </ul>
+
 <blockquote>
 <p>8.4 Fixed-lag Smoothing and Filtering</p>
 <p>GTSAM can easily perform recursive estimation, where only a subset of the poses are kept in the factor graph, while the remaining poses are marginalized out. In all examples above we explicitly optimize for all variables using all available measurements, which is called Smoothing because the trajectory is “smoothed” out, and this is where GTSAM got its name (GT Smoothing and Mapping). When instead only the last few poses are kept in the graph, one speaks of Fixed-lag Smoothing. Finally, when only the single most recent poses is kept, one speaks of Filtering, and indeed the original formulation of SLAM was filter-based (Smith et al., 1988).</p>
 </blockquote>
+
 <p><strong>Q</strong>: Where can I find an explanation of the marginalization of the poses?</p>
+
 <blockquote>
 <p>8.5 Discrete Variables and HMMs</p>
 <p>Finally, factor graphs are not limited to continuous variables: GTSAM can also be used to model and solve discrete optimization problems. For example, a Hidden Markov Model (HMM) has the same graphical model structure as the Robot Localization problem from Section 2, except that in an HMM the variables are discrete. GTSAM can optimize and perform inference for discrete models.</p>
 </blockquote>
+
 <p><strong>Q</strong>: Where can I find an example of GTSAM solving discrete optimization problems? It’d be nice to use this to play the probabilistic association game in a mixed continuous and discrete system</p>
+
 <ul>
 <li><strong>A</strong>: Example from GTSAM documentation: <a href="https://borglab.github.io/gtsam/hybridfactorgraph/">HybridFactorGraph</a> with worked Python example</li>
 </ul>
+
 <p>Additional Interesting area from documentation: <a href="https://borglab.github.io/gtsam/certifiable/">Certifiable optimization</a></p>
+
 <h1 id="conclusion">Conclusion<a class="headerlink" href="#conclusion" title="Permanent link">¶</a></h1>
+
 <h2 id="open-questions">Open Questions<a class="headerlink" href="#open-questions" title="Permanent link">¶</a></h2>
+
 <p><strong>Q</strong>: What's their take on why not filtering?</p>
+
 <p><strong>Q</strong>: I don’t understand their note about the exponential map</p>
+
 <p><strong>Q</strong>: How do you encode that the place recognition / loop closure might not be accurate? e.g. in a grid world without many unique features, you may only sometimes identify the correct loop closure.</p>
+
 <p><strong>Q</strong>: Where can I find an explanation of the marginalization of the poses?</p>
   </div><!-- /.entry-content -->
 </div>

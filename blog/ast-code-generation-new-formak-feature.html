@@ -50,12 +50,14 @@ te.css" />
          title="Permalink to AST Code Generation - New FormaK Feature">permalink</a></p>
     <p>FormaK aims to combine symbolic modeling for fast, efficient system modelling
 with code generation to create performant code that is easy to use.</p>
+
 <p>The new feature provides an extension to the fifth of the Five Keys "C++
 interfaces to support a variety of model uses" by reworking how C++ generation
 is done for easier extensions. After the 
 <a href="blog/calibration-new-formak-feature.html">Calibration</a> design, a lot of the code
 templates looked like:</p>
-<div class="codehilite"><pre><span/><code><span class="w">        </span><span class="n">StateAndVariance</span>
+
+<div class="codehilite"><pre><span></span><code><span class="w">        </span><span class="n">StateAndVariance</span>
 <span class="w">        </span><span class="n">ExtendedKalmanFilter</span><span class="p">::</span><span class="n">process_model</span><span class="p">(</span>
 <span class="w">            </span><span class="n">double</span><span class="w"> </span><span class="n">dt</span><span class="p">,</span>
 <span class="w">            </span><span class="k">const</span><span class="w"> </span><span class="n">StateAndVariance</span><span class="o">&amp;</span><span class="w"> </span><span class="n">input</span>
@@ -76,14 +78,17 @@ templates looked like:</p>
 <span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </code></pre></div>
 
+
 <p>Instead of relying on increasingly intricate Jinja templating and managing
 formatting via flagging clang-format on and off, I instead opted for another
 approach: generate the code from an abstract syntax tree (AST) that approximates
 the Python and C++ AST. The reason to go with something that approximates the
 Python AST is to have an inspiration and a guide from an AST that has
 accumulated experience instead of reinventing the wheel (too much).</p>
+
 <p>Afterwards, the code can look like:</p>
-<div class="codehilite"><pre><span/><code><span class="n">args</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+
+<div class="codehilite"><pre><span></span><code><span class="n">args</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="n">Arg</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span><span class="w"> </span><span class="s2">"dt"</span><span class="p">),</span>
 <span class="w">    </span><span class="n">Arg</span><span class="p">(</span><span class="s2">"const StateAndVariance&amp;"</span><span class="p">,</span><span class="w"> </span><span class="s2">"input_state"</span><span class="p">),</span>
 <span class="p">]</span>
@@ -99,25 +104,33 @@ accumulated experience instead of reinventing the wheel (too much).</p>
 <span class="p">)</span>
 </code></pre></div>
 
+
 <p>This approach isn't necessarily shorter, but it allows for replacing Jinja
 templating with manipulating Python structures (primarily lists) in code. It
 also generates cleaner code without droppings for clang-formatting.</p>
+
 <p>Check out the <a href="https://github.com/buckbaskin/formak/pull/13">code</a> or get the
 latest updates for FormaK on <a href="https://github.com/buckbaskin/formak">Github</a>.</p>
+
 <h1 id="whats-next">What's next?<a class="headerlink" href="#whats-next" title="Permanent link">¶</a></h1>
+
 <h2 id="improving-the-ast-tooling">Improving the AST Tooling<a class="headerlink" href="#improving-the-ast-tooling" title="Permanent link">¶</a></h2>
+
 <p>One stumbling block that I ran into while working on the code is consistency:
 the AST has a structure that's repetitive (many functions with similar
 arguments) but also every function has its own peculiarities, so I iterated
 through multiple patterns for implementing this in a clear way. This indicates
 to me an opportunity for improving the AST or providing a helper library that
 uses the AST as a structure and helps streamline the code generation.</p>
+
 <p>There is one code smell in the implementation of the AST generation that I opted
 to leave in to meet my timeline for continuing onto the next feature: Escape.
 The Escape AST member wraps a string and inserts the string during code
 generation without any other structure. This was useful for quick hacks but
 should probably get removed.</p>
+
 <h1 id="2023-06-29">2023-06-29<a class="headerlink" href="#2023-06-29" title="Permanent link">¶</a></h1>
+
 <p>Implementing the BasicBlock pattern during the
 <a href="https://github.com/buckbaskin/formak/pull/14">Common Subexpression Elimination PR</a>
 allowed for cleaning up the last remaining uses of the Escape class in the AST

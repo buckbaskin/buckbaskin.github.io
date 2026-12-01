@@ -49,14 +49,19 @@ te.css" />
     <p><a href="/blog/formak-coming-soon-scikt-learn-integration.html" rel="bookmark"
          title="Permalink to FormaK Coming Soon: Scikt-Learn Integration">permalink</a></p>
     <h1 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">¶</a></h1>
+
 <p>FormaK aims to combine symbolic modeling for fast, efficient system modelling
 with code generation to create performant code that is easy to use.</p>
+
 <p>The values (in order) are:</p>
+
 <ul>
 <li>Easy to use</li>
 <li>Performant</li>
 </ul>
+
 <p>The Five Key Elements the library provides to achieve this (see parent) are:</p>
+
 <ol>
 <li>Python Interface to define models</li>
 <li>Python implementation of the model and supporting tooling</li>
@@ -64,11 +69,13 @@ with code generation to create performant code that is easy to use.</p>
 <li>C++ and Python to C++ interoperability for performance</li>
 <li>C++ interfaces to support a variety of model uses</li>
 </ol>
+
 <p>This design provides the initial implementation of third of the Five Keys
 "Integration to scikit-learn to leverage the model selection and parameter
 tuning functions". Scikit-learn is a common library who's interface is
 replicated many places (e.g. dask-ml for scaling up machine learning tasks)
 that's a good place to start with for an easy to use library.</p>
+
 <p>Why is scikit-learn and machine learning relevant? Conceptually, a detailed,
 physical model derived from first principles describes both one complex model,
 as well as a space of models derived via simplifications, enhancements or even
@@ -78,7 +85,9 @@ process is analogous to a machine learning model, where we have one idea
 of how to approximate the system and want to select machine learning models (in
 a more algorithmic sense of the term models) and their parameters to best fit
 data.</p>
+
 <h1 id="the-dream">The Dream<a class="headerlink" href="#the-dream" title="Permanent link">¶</a></h1>
+
 <p>In the end, my hope is that the user can provide an arbitrarily complex
 description of the system as a model and provide data and auto-magically get a
 best fit approximation to their system. Providing a more complicated model
@@ -89,7 +98,9 @@ knowledge and how to use it in one place where the final level (improved
 knowledge) can also improve the final system above and beyond that which could
 be achieved by the user alone. Scikit-learn makes some of this process easier,
 especially when it comes to comparing multiple candidate models.</p>
+
 <h1 id="what-could-this-look-like">What could this look like?<a class="headerlink" href="#what-could-this-look-like" title="Permanent link">¶</a></h1>
+
 <p>Scikit-learn offers helpful tooling for many things, including model selection,
 cross validation and building pipelines from estimators and transformers.
 By borrowing from scikit-learn's <a href="https://scikit-learn.org/stable/modules/compose.html#pipeline">Pipeline
@@ -97,7 +108,8 @@ documentation</a>
 and <a href="https://scikit-learn.org/stable/modules/cross_validation.html">Model Selection
 documentation</a>
 we can build the code to compose a pipeline and validate the estimator:</p>
-<div class="codehilite"><pre><span/><code><span class="kn">from</span><span class="w"> </span><span class="nn">formak</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">py</span>
+
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">formak</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">py</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">PCA</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">train_test_split</span>
@@ -116,6 +128,7 @@ we can build the code to compose a pipeline and validate the estimator:</p>
 
 <span class="n">pipeline</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span><span class="w"> </span><span class="n">y_test</span><span class="p">)</span>
 </code></pre></div>
+
 
 <p>This is just a small part of what scikit-learn has to offer. For example,
 scikit-learn has additional functionality for <a href="https://scikit-learn.org/stable/modules/outlier_detection.html">detecting

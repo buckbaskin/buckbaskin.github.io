@@ -53,33 +53,43 @@ random programs. To get the intro of what I've worked on so far check out the
 post</a>. Check out the
 <a href="https://github.com/buckbaskin/random-python">random-python</a> project on
 Github.</p>
+
 <h1 id="schrodingers-cat">Schrödinger's cat<a class="headerlink" href="#schrodingers-cat" title="Permanent link">¶</a></h1>
+
 <p>The question I've been pondering today is: "How do you test a Transformer and
 if scoping is working?"</p>
+
 <p>Scoping is the most important thing I've been focusing on so far with the
 project. On one side, you have name discovery to figure out which names we need
 to check against the scope. On the other side, you have the book-keeping for
 keeping track of which names are in scope at each step in the code.</p>
+
 <p>Testing this logic feels a little bit like Schrödinger's cat. The scope is
 almost always changing as the Transformer is visiting different nodes. This
 makes it tricky to write  a test to run the Transformer and then inspect if the
 scope is correct because the scope can be correct to start, correct at the end,
 but incorrect somewhere in the middle of exploring the AST.</p>
+
 <h2 id="transformer-you-say">Transformer you say?<a class="headerlink" href="#transformer-you-say" title="Permanent link">¶</a></h2>
+
 <p><a href="https://docs.python.org/3.8/library/ast.html#ast.NodeTransformer">NodeTransformer</a>
 is a pattern for viewing and modifying the AST.</p>
+
 <p>The general pattern is the
 <a href="https://docs.python.org/3.8/library/ast.html#ast.NodeVisitor">Visitor</a>, which
 makes it easy to view data in a tree structure by "visiting" each node in the
 tree and calling a specific function based on its type. This can be applied to
 lots of tree structures, but is useful for the AST because we're dealing with
 many (but well documented) types of nodes that we might want to view.</p>
+
 <p>Taking it one step more specific, the Transformer is a Visitor that can help
 you swap out the node that you've visited. You can completely change the node
 that's in the tree, but for this use case we can stick to the simpler task of
 swapping out different instances of the same type of node (e.g. one function
 definition for another).</p>
+
 <h1 id="solution-constantly-observe-the-cat">Solution: Constantly Observe the "Cat"<a class="headerlink" href="#solution-constantly-observe-the-cat" title="Permanent link">¶</a></h1>
+
 <p>The solution I've come up to is to put the Transformer's common structure of
 visiting and modifying each node to use. At each step of the way, we can
 annotate the node with the scope that's available. I call this process littering.
@@ -87,6 +97,7 @@ Afterwards, when observing the tree in a test, we can check each node and use
 that to understand if it's working properly. To stretch the Schrödinger's cat
 analogy one last time, we want to repeatedly observe the "cat" so we know its
 state.</p>
+
 <p>Specifically for the random-python project, each AST node that gets processed
 (excepting strings) gets tagged with a new property <code>_ending_scope</code> and a copy
 of the scope is assigned. This is useful for asserting both that certain names
@@ -94,14 +105,17 @@ are in scope (e.g. the name of a function is in scope in its body for recursive
 calls) and for asserting a name is not in scope (e.g. a local variable defined
 in a function definition body isn't present in the code after the function
 definition).</p>
+
 <h2 id="testing-with-littering">Testing with Littering<a class="headerlink" href="#testing-with-littering" title="Permanent link">¶</a></h2>
+
 <p>Testing with littering enabled are fairly straightforward. In about 10 lines of
 code, we set up a small Python snippet with the relevant AST node, parse it to
 the AST, then run it through the transformer. We can then assert on the scope.
 The
 <a href="https://github.com/buckbaskin/random-python/blob/b4a9d4d3c5307d34e4504efaedf58ff52bf2b0c0/test/scoping_test.py#L35-L47">tests</a>
 look something like this:</p>
-<div class="codehilite"><pre><span/><code>def test_FunctionDef_annotation():
+
+<div class="codehilite"><pre><span></span><code>def test_FunctionDef_annotation():
     input_text = """
 def main(i: i):
     return 1
@@ -116,7 +130,9 @@ def main(i: i):
     assert "i" not in args._ending_scope
 </code></pre></div>
 
+
 <h2 id="easy-littering">Easy Littering<a class="headerlink" href="#easy-littering" title="Permanent link">¶</a></h2>
+
 <p>Remembering to assign these scopes in all of the relevant places can be easy to
 forget for functions with multiple returns or otherwise require copying around
 a lot of code. To make the littering process easier, the project defines a
@@ -127,12 +143,15 @@ function returns and before the decorator returns it performs an assignment to
 "litter" the AST node being returned. This ensures that regardless of how the
 function exits we'll always get the littering for existing code and as I add
 new functionality.</p>
+
 <p>A secondary benefit of moving to the decorator is that I had to standardize the
 interface to the visitor functions. Previously, I'd mixed functions that looked
 like free functions (no self) with functions that looked like member functions
 (that included self) and now they're all standardized as functions, both
 hand-written and generated, that accept self as members of the class.</p>
+
 <h1 id="conclusion">Conclusion<a class="headerlink" href="#conclusion" title="Permanent link">¶</a></h1>
+
 <p>All together, we've been able to go from uncertainty about scopes to easily
 writing tests for scoping by applying littering. This implementation pattern
 makes it easier to expand tests with simple or complicated examples and the

@@ -52,6 +52,7 @@ te.css" />
 <a href="https://zhd.dev/sufficiently/">Sufficiently Advanced Testing</a>. 
 The post talks about <a href="https://hypothesis.readthedocs.io/en/latest/"><code>hypothesis</code></a>
 and property based testing, but also goes into some other cool stuff:</p>
+
 <ul>
 <li>swarm testing</li>
 <li>coverage guided property-based testing ("Targeted PBT")</li>
@@ -59,24 +60,33 @@ and property based testing, but also goes into some other cool stuff:</p>
 <li>concolic execution</li>
 <li>constructing programs</li>
 </ul>
+
 <p>The last one is the one that stuck with me most. Quoting from the post:</p>
+
 <blockquote>
 <p>We could look at the grammar of Python source code, and we could generate arbitrary strings which would be parsed by the Python grammar. I tried this it worked! I found a bug in the CPython parser because it turns out that the grammar of Python is not exactly describing what CPython really does... foiled by the reference implementation!</p>
 <p>If this sounds cool, <a href="https://pypi.org/project/hypothesmith/">you can use Hypothesmith too</a>! (punning on the more famous <a href="https://embed.cs.utah.edu/csmith/">CSmith</a>)</p>
 <p>The main challenge is that almost all syntactically valid programs are semantically invalid, <a href="https://blog.regehr.org/archives/1039">which limits what we can test with them</a>. One promising approach is to <a href="https://github.com/Zac-HD/hypothesmith/issues/2">generate and 'unparse' a typed syntax tree</a> - in particular, this could guarantee by construction that it's safe to execute the generated programs... so we could systematically compare Python interpreters as well as our development tools.</p>
 </blockquote>
+
 <p>My interpretation of this was to jump into the challenge and see what I could do.</p>
+
 <p><a href="https://xkcd.com/386/">Relevant XKCD</a></p>
+
 <h1 id="an-inspiration-wave-function-collapse">An Inspiration: Wave Function Collapse<a class="headerlink" href="#an-inspiration-wave-function-collapse" title="Permanent link">¶</a></h1>
+
 <p>Wave function collapse has both a <a href="https://en.wikipedia.org/wiki/Wave_function_collapse">physics
 meaning</a> and also a exists
 as name for an algorithm for procedural generation: <a href="https://github.com/mxgmn/Blog">Maxim
 Gumin's</a>
 <a href="https://github.com/mxgmn/WaveFunctionCollapse">WaveFunctionCollapse</a></p>
-<p><img alt="Animated Gif demonstrating the states of wave function collapse for multiple source images" src="https://github.com/mxgmn/WaveFunctionCollapse/blob/a6f79f0f1a4220406220782b71d3fcc73a24a4c2/images/wfc.gif" class="wideimage"/></p>
+
+<p><img alt="Animated Gif demonstrating the states of wave function collapse for multiple source images" src="https://github.com/mxgmn/WaveFunctionCollapse/blob/a6f79f0f1a4220406220782b71d3fcc73a24a4c2/images/wfc.gif" class="wideimage"></p>
+
 <p>The procedural algorithm is inspired by the physics and attempts to
 incrementally find the next piece to fit into the image based on samples from
 the original source. From the README:</p>
+
 <blockquote>
 <p>WFC initializes output bitmap in a completely unobserved state, where each pixel value is in superposition of colors of the input bitmap (so if the input was black &amp; white then the unobserved states are shown in different shades of grey). The coefficients in these superpositions are real numbers, not complex numbers, so it doesn't do the actual quantum mechanics, but it was inspired by QM. Then the program goes into the observation-propagation cycle:</p>
 <ul>
@@ -85,34 +95,44 @@ the original source. From the README:</p>
 </ul>
 <p>On each step the number of non-zero coefficients decreases and in the end we have a completely observed state, the wave function has collapsed.</p>
 </blockquote>
+
 <h1 id="but-wait-you-said-something-about-code-not-images">But Wait, You Said Something About Code, Not Images<a class="headerlink" href="#but-wait-you-said-something-about-code-not-images" title="Permanent link">¶</a></h1>
+
 <p>We have the goal of generating random valid Python code and now an approach.
 Following the basic steps from wave function collapse:</p>
+
 <ul>
 <li>On each step, pick a new ~region~ code block to "collapse" to a definite state</li>
 <li>Propagate new information to understand what code is valid</li>
 </ul>
+
 <p>Right now at the start I don't have a good way to define entropy, so I'm taking
 a simplified approach of taking a random ordering to fit code into. Based on
 some <a href="https://github.com/Zac-HD/hypothesmith/blob/67fe54526964eac81cc2b355567e2bf565c38749/README.md">reading from Hyopthesmith's
 README</a>
 random ordering will tend towards smaller example this will probably need to get
 modified at some point to be more interesting.</p>
+
 <p>For code, a "NxM" region doesn't make as much sense, so I've opted to use
 <a href="https://docs.python.org/3.8/library/ast.html#abstract-grammar">Python's Abstract Syntax Tree</a> (AST) to structure the process. The "region" of
 interest is the AST node. At each step in visiting the tree, randomly select an
 AST node of the same type to replace it. At the end, once we've visited every
 node, we can reverse the parsing process and generate source code from the AST.</p>
+
 <h1 id="so-what-does-that-get-us">So, what does that get us?<a class="headerlink" href="#so-what-does-that-get-us" title="Permanent link">¶</a></h1>
+
 <p>Based on the progress to the <a href="https://github.com/buckbaskin/random-python/commit/7918c072822bfdd98fd02e364b3d8da8168cf0e8">latest
 commit</a>, a simple script that looks like:</p>
-<div class="codehilite"><pre><span/><code><span class="gh">#</span> python
+
+<div class="codehilite"><pre><span></span><code><span class="gh">#</span> python
 corpus_paths = list(find_files("corpus"))
 random_source = give_me_random_code(corpus_paths)
 </code></pre></div>
 
+
 <p>Produces output like:</p>
-<div class="codehilite"><pre><span/><code>#<span class="w"> </span><span class="nv">python</span>
+
+<div class="codehilite"><pre><span></span><code>#<span class="w"> </span><span class="nv">python</span>
 <span class="nv">def</span><span class="w"> </span><span class="nv">factorial</span><span class="ss">()</span>:
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nv">factorial</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span>:
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nv">factorial</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
@@ -121,17 +141,22 @@ random_source = give_me_random_code(corpus_paths)
 <span class="w">    </span><span class="nv">factorial</span><span class="ss">(</span><span class="nv">factorial</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="ss">)</span>
 </code></pre></div>
 
+
 <p>What's going on here? The script is searching the example corpus folder for
 Python files. It finds some simple examples that have integer functions for
 factorial, fibonacci and basic <code>main</code> function.</p>
+
 <p>The <code>give_me_random_code</code> function then splits apart the AST by type (e.g.
 FunctionDef) and replaces bits and pieces starting from the <code>Module</code> level.
 Here we mostly see representation from the <code>factorial</code> function by name, but
 some of the logic is based on fibonacci.</p>
+
 <p>A satisfying element of working in Python in here is that it's quite quick to
 get an example started and get something running. Now for the more complicated
 bits for trying to ensure things are valid (executable)...</p>
+
 <h1 id="references">References:<a class="headerlink" href="#references" title="Permanent link">¶</a></h1>
+
 <ul>
 <li><a href="https://zhd.dev/">Zach Hatfield-Dodds</a></li>
 <li><a href="https://github.com/HypothesisWorks/hypothesis/">hypothesis</a></li>

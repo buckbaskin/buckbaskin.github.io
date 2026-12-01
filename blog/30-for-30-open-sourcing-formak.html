@@ -50,17 +50,23 @@ te.css" />
          title="Permalink to 30 for 30: Open Sourcing "FormaK"">permalink</a></p>
     <p>This October, I'm committing to committing to the FormaK project every day and writing a
 blog post about development and adjacent projects that I'm working on.</p>
+
 <h1 id="the-formak-project">The FormaK Project<a class="headerlink" href="#the-formak-project" title="Permanent link">¶</a></h1>
+
 <p>What is the FormaK project do you ask? The FormaK project aims to combine symbolic 
 modeling for fast, efficient system modeling with code generation to create performant
 code that is easy to use.</p>
+
 <h2 id="a-simple-model">A Simple Model<a class="headerlink" href="#a-simple-model" title="Permanent link">¶</a></h2>
+
 <p>With a little simplification, a
 <a href="https://github.com/buckbaskin/formak/blob/master/featuretests/python_ui_demo/simple_test.py">model</a>
 that looks like this:</p>
+
 <p>```python
     dt = Symbol("dt")</p>
-<div class="codehilite"><pre><span/><code><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trajectory_properties</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">{</span><span class="nl">k</span><span class="p">:</span><span class="w"> </span><span class="n">Symbol</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="o">[</span><span class="n">"mass", "z", "v", "a"</span><span class="o">]</span><span class="err">}</span>
+
+<div class="codehilite"><pre><span></span><code><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trajectory_properties</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">{</span><span class="nl">k</span><span class="p">:</span><span class="w"> </span><span class="n">Symbol</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="o">[</span><span class="n">"mass", "z", "v", "a"</span><span class="o">]</span><span class="err">}</span>
 
 <span class="n">thrust</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Symbol</span><span class="p">(</span><span class="ss">"thrust"</span><span class="p">)</span>
 
@@ -77,25 +83,37 @@ that looks like this:</p>
 <span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Model</span><span class="p">(</span><span class="n">dt</span><span class="o">=</span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="k">state</span><span class="o">=</span><span class="k">state</span><span class="p">,</span><span class="w"> </span><span class="n">control</span><span class="o">=</span><span class="n">control</span><span class="p">,</span><span class="w"> </span><span class="n">state_model</span><span class="o">=</span><span class="n">state_model</span><span class="p">)</span>
 </code></pre></div>
 
+
 <p>```</p>
+
 <h2 id="useable-c">Useable C++<a class="headerlink" href="#useable-c" title="Permanent link">¶</a></h2>
+
 <p>... becomes code you can use that looks like this:</p>
+
 <p><code>generated/simple.h</code>
 <code>c++
 class StateModel {
     State process(const State&amp; state, const Control&amp; control);
     // implementation also generated
 };</code></p>
+
 <p>If you'd like to see examples that are beyond a toy example, check out the project 
 <a href="https://github.com/buckbaskin/formak/tree/master/demo/src">demos</a>.</p>
+
 <h1 id="30-for-30">30 for 30<a class="headerlink" href="#30-for-30" title="Permanent link">¶</a></h1>
+
 <p>My goal is to work on consistently contributing to the project and writing about it. To that
 end, I'm going to be writing and posting here once daily about what I'm working on and what
 I'm learning about to advance the project.</p>
+
 <h1 id="learn-more">Learn More<a class="headerlink" href="#learn-more" title="Permanent link">¶</a></h1>
+
 <p>The FormaK project is hosted at <a href="https://github.com/buckbaskin/formak">github.com/buckbaskin/formak</a> </p>
+
 <p>To get started with the project, check out the <a href="https://github.com/buckbaskin/formak/blob/master/docs/getting-started.md">documentation</a></p>
+
 <p>To learn about the future of the project, check out the <a href="https://github.com/buckbaskin/formak/blob/master/designs/formak_v0.md">design doc</a>.</p>
+
 <p>For more posts in the series, check out the tag <a href="buckbaskin.com/blog/tag/30-for-30.html">30 for 30</a> and tag <a href="buck.baskin/blog/tag/foramk.html">FormaK</a> for ongoing updates about the project.</p>
   </div><!-- /.entry-content -->
 </div>

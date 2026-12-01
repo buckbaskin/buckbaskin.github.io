@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*- #
 from __future__ import unicode_literals
 
-PLUGIN_PATHS = ['./custom/']
-PLUGINS = ['md_include', 'latex2mathml_reader',]
+PLUGIN_PATHS = ['./custom/', './plugins/']
+PLUGINS = ['md_include', 'latex2mathml_reader', 'content_embeds']
 
 AUTHOR = 'Buck Baskin'
 SITENAME = 'Building and Breaking'
@@ -36,6 +36,7 @@ DEFAULT_PAGINATION = False
 RELATIVE_URLS = False
 
 MARKDOWN = {
+    'extensions': ['attr_list'],
     'extension_configs': {
         'markdown.extensions.toc': {
             'permalink': True,
@@ -43,9 +44,13 @@ MARKDOWN = {
         'codehilite': {
             'use_pygments': True
         },
-    }
+    },
 }
 
 DIRECT_TEMPLATES = ['index', 'tags', 'archives', 'projects']
 
 MD_INCLUDE_INHERIT_HEADING_DEPTH = False
+
+CONTENT_EMBEDS = {
+    "CARD_PARTIAL": "partials/card_section.html"
+}

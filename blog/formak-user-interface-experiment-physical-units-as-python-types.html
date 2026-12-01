@@ -47,22 +47,31 @@ te.css" />
     <p><a href="/blog/formak-user-interface-experiment-physical-units-as-python-types.html" rel="bookmark"
          title="Permalink to FormaK User Interface Experiment: Physical Units as Python Types">permalink</a></p>
     <h1 id="the-idea">The Idea<a class="headerlink" href="#the-idea" title="Permanent link">¶</a></h1>
+
 <p>As part of the FormaK library, I'd like to introduce the concept of physical
 units into the UI this would allow for checking that things like the following
 are correct (every element added together ends up in units of velocity)</p>
+
 <p><code>vel = accel * dt + snap * (dt ^2) / 2</code></p>
+
 <p>and something like the following is incorrect (there's a missing dt element)</p>
+
 <p><code>position = velocity + position</code></p>
+
 <h1 id="the-hypothesis">The Hypothesis<a class="headerlink" href="#the-hypothesis" title="Permanent link">¶</a></h1>
+
 <p>I'd also like to approach the integration of units in a "zero-cost abstraction"
 way where a user doesn't pay for what they don't use but they do get increasing
 utility with increasing effort to use features in the library. This means that
 a gradual approach like is used in Mypy/Pep 484 for typing and checking Python
 programs would be ideal. In fact, can we take that approach to develop a
 physical units system based on Python's types?</p>
+
 <h1 id="the-experiment">The Experiment<a class="headerlink" href="#the-experiment" title="Permanent link">¶</a></h1>
+
 <p><a href="https://github.com/buckbaskin/formak/blob/physical-units-demo/demo/src/physical_units.py">source</a></p>
-<div class="codehilite"><pre><span/><code><span class="err">#</span><span class="w"> </span><span class="o">...</span><span class="w"> </span><span class="nx">some</span><span class="w"> </span><span class="nx">hacky</span><span class="w"> </span><span class="nx">code</span><span class="w"> </span><span class="o">...</span>
+
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="o">...</span><span class="w"> </span><span class="nx">some</span><span class="w"> </span><span class="nx">hacky</span><span class="w"> </span><span class="nx">code</span><span class="w"> </span><span class="o">...</span>
 
 <span class="kd">class</span><span class="w"> </span><span class="nx">UnitMeta</span><span class="p">(</span><span class="k">type</span><span class="p">):</span>
 <span class="w">    </span><span class="nx">def</span><span class="w"> </span><span class="nx">__getitem__</span><span class="p">(</span><span class="nx">cls</span><span class="p">,</span><span class="w"> </span><span class="nx">key</span><span class="p">:</span><span class="w"> </span><span class="nx">Tuple</span><span class="p">[</span><span class="nx">int</span><span class="p">,</span><span class="w"> </span><span class="nx">int</span><span class="p">]):</span>
@@ -98,24 +107,35 @@ physical units system based on Python's types?</p>
 <span class="p">)</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="nx">Expect</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">fail</span><span class="w"> </span><span class="nx">here</span><span class="w"> </span><span class="p">(</span><span class="nx">velocity</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="nx">same</span><span class="w"> </span><span class="nx">units</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nx">position</span><span class="p">)</span>
 </code></pre></div>
 
+
 <p>Mypy command: <code>python3 -m pip install -U mypy typing; mypy physical_units.py</code></p>
+
 <p>Mypy "error" message: <code>Success: no issues found in 1 source file</code></p>
+
 <p>Unfortunately, at this time I've not been able to get to a point where I can
 get Mypy to fail with crossing up meters/seconds units.</p>
+
 <h1 id="the-runtime-checking-future">The Runtime Checking Future<a class="headerlink" href="#the-runtime-checking-future" title="Permanent link">¶</a></h1>
+
 <p>As a final step to be most useful for FormaK, I'd like to be able to check at
 runtime so we can perform the checking as part of model validation. The tool
 for the job is <a href="https://github.com/agronholm/typeguard">Typeguard</a>.</p>
+
 <p>Originally I'd expect to be able to use Mypy, but it's pretty set on being a
 command line tool for files according to <a href="https://github.com/python/mypy/issues/2369#issuecomment-256984061">Guido Van Rossum</a>:</p>
+
 <blockquote>
 <p>... We're reluctant to make mypy importable and callable from other code, because mypy's primary usage is through the command line, targeted at whole programs, and we often make big changes to the internals that would break external invocations. Think of mypy as a linter ...</p>
 </blockquote>
+
 <p>However, that redirected me to <a href="https://github.com/python/typing/issues/310">Dynamic PEP 484 type checking without code
 changes?</a>
 and that pointed me to Typeguard [<a href="https://github.com/agronholm/typeguard/commit/69ce354d74b9de0cee0efc1b6509e8bb2e51ca47">commit</a>, <a href="https://typeguard.readthedocs.io/en/latest/userguide.html">User Guide</a>]</p>
+
 <p>Taking another look at the code example above, this time with Typeguard</p>
+
 <h1 id="conclusion">Conclusion<a class="headerlink" href="#conclusion" title="Permanent link">¶</a></h1>
+
 <p>This simple example of units focuses on two units (distance, time) and needs
 something extra to get working via Mypy type checking. If you'd like to
 contribute this or another feature to the FormaK project, reach out to me on

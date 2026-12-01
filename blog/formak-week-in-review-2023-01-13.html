@@ -56,11 +56,14 @@ te.css" />
   <div class="entry-content">
     <p><a href="/blog/formak-week-in-review-2023-01-13.html" rel="bookmark"
          title="Permalink to FormaK Week in Review 2023-01-13">permalink</a></p>
-    <p>It's been a little while since I last wrote about Formak ( <a href="https://buckbaskin.com/blog/formak-u&#10;nder-the-hood-optimization-for-scikit-learn-integration.html">FormaK Under The
+    <p>It's been a little while since I last wrote about Formak ( <a href="https://buckbaskin.com/blog/formak-u
+nder-the-hood-optimization-for-scikit-learn-integration.html">FormaK Under The
 Hood: Optimization for scikit-learn
 integration</a> , Sat 08 October
 2022)</p>
+
 <p>Since then, I've been busy adding functionality to FormaK:</p>
+
 <ul>
 <li><a href="https://github.com/buckbaskin/formak/pull/5">Graph Editing / Graph Matching</a> <ul>
 <li><a href="https://buckbaskin.com/blog/simd-and-graphs-graph-matching.html">SIMD and Graphs: Graph Matching</a> </li>
@@ -75,19 +78,24 @@ integration</a> , Sat 08 October
 </ul>
 </li>
 </ul>
+
 <p>I've also been <a href="https://github.com/buckbaskin/formak/pull/8">improving the
 tooling</a> for the project, inspired
 by <a href="https://www.b-list.org/weblog/2022/dec/19/boring-python-code-quality/">Boring Python: code
 quality</a></p>
+
 <p>The latest piece of functionality is the <a href="https://github.com/buckbaskin/formak/pull/9">C++ code
 generation</a>. The PR is in
 progress, but the initial experiments have proved out that the generation
 pipeline is feasible and able to be integrated into bazel.</p>
+
 <h1 id="c-code-generation">C++ Code Generation<a class="headerlink" href="#c-code-generation" title="Permanent link">¶</a></h1>
+
 <p>Starting the week, the PR was in an experimental state. The code was
 configured to generate C++ (really C) code from a sympy model. It's pretty
 simple at this stage:</p>
-<div class="codehilite"><pre><span/><code><span class="n">model</span> <span class="o">=</span> <span class="n">x</span> <span class="o">*</span> <span class="n">y</span> <span class="o">+</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">+</span> <span class="mi">1</span> 
+
+<div class="codehilite"><pre><span></span><code><span class="n">model</span> <span class="o">=</span> <span class="n">x</span> <span class="o">*</span> <span class="n">y</span> <span class="o">+</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">+</span> <span class="mi">1</span> 
 <span class="n">ccode_model</span> <span class="o">=</span> <span class="n">ccode</span><span class="p">(</span><span class="n">model</span><span class="p">)</span> 
 <span class="k">return</span> <span class="p">{</span>  
     <span class="s2">"update_body"</span><span class="p">:</span> <span class="s2">"_state += 1;"</span><span class="p">,</span> 
@@ -96,7 +104,9 @@ simple at this stage:</p>
 <span class="p">}</span>
 </code></pre></div>
 
+
 <h2 id="complete-the-two-file-generation-experiment">Complete the Two File Generation Experiment<a class="headerlink" href="#complete-the-two-file-generation-experiment" title="Permanent link">¶</a></h2>
+
 <p>The first step this week was to turn the prototype into something closer to the
 final intended process by generating two files: the header file and the source
 file. The initial experiment generated only one file and it turned out to
@@ -106,20 +116,28 @@ looks like:
 - Update a bazel bash command with hand-rolled arguments and point the command at the various template files
 - Update argparse in the Python code to read the hand-rolled arguments
 - Update the code generation to take a simple path to determining the header include [this will come back to bite later]</p>
+
 <p>This is a kinda long list to get right, so going forward I'd like to focus on simplifying it (or seeing if there can be a single source of truth). This focus might become second priority (and therefore not a priority) if it's something I can hide from the end user.</p>
+
 <h2 id="design-doc">Design Doc<a class="headerlink" href="#design-doc" title="Permanent link">¶</a></h2>
+
 <p>The <a href="https://github.com/buckbaskin/formak/blob/cpp-gen/docs/designs/cpp_library_for_model_evaluation.md">design doc</a> was heavily borrowed from the <a href="https://github.com/buckbaskin/formak/blob/cpp-gen/docs/designs/python_library_for_model_evaluation.md">Python design doc</a> with updates to accommodate direct code generation vs a simpler sympy -&gt; Python translation. I encourage you to read through it and send me feedback on your thoughts <a href="https://fosstodon.org/@buck">@buck</a>.</p>
+
 <h2 id="making-things-official-porting-the-experimental-code-to-feature-tests">Making things official: Porting the experimental code to feature tests<a class="headerlink" href="#making-things-official-porting-the-experimental-code-to-feature-tests" title="Permanent link">¶</a></h2>
+
 <p>Once I had a solid experiment and a design, I moved back to some of the code
 logisitics, specifically setting up the feature tests for the design. There are
 two feature tests:</p>
+
 <ol>
 <li>UI -&gt; C++: Simple 2D model of a parabolic trajectory converting from <code>ui.Model</code> to <code>cpp.Model</code></li>
 <li>Tooling: Simple 2D model of a parabolic trajectory converting from <code>ui.Model</code> to <code>cpp.ExtendedKalmanFilter</code></li>
 </ol>
+
 <p>For each test, what I hope to get out isn't too complicated: the Python -&gt; code
 gen -&gt; C++ code should compile and pass a basic test or two. Getting there
 wasn't quite so simple.</p>
+
 <p>First, I recreated a lot of the Python pipework for C++. This means things like
 test suites, tests and rearranging dependencies to distinguish between
 languages (previously everything essentially behaved as a Python pip
@@ -127,6 +145,7 @@ dependency). To aid in an easy recreation of the experiment, I essentially
 copied over the implementation of the experiment as a feature test and then
 worked forwards (from the generation script) and backwards (from the C++ test)
 to move to the feature test as designed.</p>
+
 <p>While moving through half steps, the tricky to debug thing was a case of a
 missing import of FormaK in the generation script. As of c5ee64 , this was the
 limiting factor. The solution came down to replacing the <code>genrule</code> with a
@@ -135,7 +154,9 @@ genrule gets run in a basic environment instead of running with all bazel
 dependencies populated. <code>run_binary</code> restricts what can be done, but when
 configured with a dependency on the Python build target it gets the correct
 environment. 3b8efa is the diff that fixed things if you want to dig further.</p>
+
 <h2 id="navigating-c-code-generation">Navigating C++ Code Generation<a class="headerlink" href="#navigating-c-code-generation" title="Permanent link">¶</a></h2>
+
 <p>At this point, we have a C++ compile time error due to inadequacy in the code
 generation. This is actually a good thing (:wave: hello from TDD land) because
 it's fairly straightforward to fix knowing that we can iterate in the land of
@@ -146,13 +167,16 @@ problems. This means that we can proceed forward with essentially writing C++
 to get a working solution, then extracting it out of the template into the code
 generation logic and then cleaning things up to iterate towards the correct
 solution.</p>
+
 <h2 id="a-bazel-win">A <code>bazel</code> win!<a class="headerlink" href="#a-bazel-win" title="Permanent link">¶</a></h2>
+
 <p>Before I harp on this too much, I do want to celebrate a win: I'm happy with
 how the <a href="https://github.com/buckbaskin/formak/blob/cpp-gen/py/private/formak_gen.bzl#L5-L70">bazel/Skylark
 rule</a>
 for generating C++ from Python has turned out. Taking some liberties to clean
 it up:</p>
-<div class="codehilite"><pre><span/><code><span class="k">def</span> <span class="nf">cc_formak_model</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">pymain</span><span class="p">,</span> <span class="n">pysrcs</span><span class="p">,</span> <span class="n">pydeps</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">python_version</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">imports</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">visibility</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">cc_formak_model</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">pymain</span><span class="p">,</span> <span class="n">pysrcs</span><span class="p">,</span> <span class="n">pydeps</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">python_version</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">imports</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">visibility</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
     <span class="n">PY_LIBRARY_NAME</span> <span class="o">=</span> <span class="n">name</span> <span class="o">+</span> <span class="s2">"py-library-formak-model"</span>
     <span class="n">PY_BINARY_NAME</span> <span class="o">=</span> <span class="n">name</span> <span class="o">+</span> <span class="s2">"py-binary-formak-model"</span>
     <span class="n">GENRULE_NAME</span> <span class="o">=</span> <span class="n">name</span> <span class="o">+</span> <span class="s2">"genrule-formak-model"</span>
@@ -209,6 +233,7 @@ it up:</p>
     <span class="p">)</span>
 </code></pre></div>
 
+
 <p>Breaking it down, we can see that it's not doing too much magic. The Python
 file(s) are collected into a library, then used to run the binary dependency
 (this seems like it might be an extra step, but I'll stick with it for now).
@@ -218,7 +243,9 @@ library. Using bazel visibility rules, we can restrict things to essentially
 just the output C++ library being visible, so the rule (from the outside) looks
 like we give it Python source files and get back a C++ library interface. All
 without having to do anything custom-looking in Bazel land.</p>
+
 <h1 id="a-taste-of-whats-coming-next">A taste of what’s coming next<a class="headerlink" href="#a-taste-of-whats-coming-next" title="Permanent link">¶</a></h1>
+
 <ul>
 <li>Completing C++ generation of models</li>
 <li>C++ generation of an EKF to quantify error behavior</li>
