@@ -66,6 +66,9 @@ def _normalize_href(href: Optional[str]) -> Optional[str]:
     if not path.startswith("/"):
         path = f"/{path}"
 
+    if not path.startswith('/blog'):
+        path = f'/blog{path}'
+
     if len(path) > 1 and path.endswith("/"):
         path = path[:-1]
 
@@ -75,7 +78,6 @@ def _normalize_href(href: Optional[str]) -> Optional[str]:
 def _iter_generator_content(generator: object) -> Sequence[object]:
     attrs = (
         "articles",
-        "drafts",
         "hidden_articles",
         "hidden_pages",
         "pages",
@@ -178,13 +180,10 @@ def _resolve_card(anchor: ET.Element) -> Optional[Dict[str, object]]:
     link_text = _element_text(anchor)
 
     return {
-        "title": link_text or getattr(target, "title", ""),
+        "title": getattr(target, "title", link_text or ""),
         "url": getattr(target, "url", anchor.attrib.get("href", "#")),
         "description": getattr(target, "summary", None),
         "tags": [getattr(tag, "name", str(tag)) for tag in getattr(target, "tags", []) or []],
-        "eyebrow": None,
-        "meta": None,
-        "cta_label": "More",
     }
 
 

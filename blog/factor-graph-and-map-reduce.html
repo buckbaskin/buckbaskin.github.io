@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+          <title>Factor Graph and Map Reduce - Building and Breaking</title>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="/blog/theme/css/si
+te.css" />
+        <meta name="tag" content="tag data">
+        <link href="https://buckbaskin.com/blog/feed" type="application/rss+xml" rel="alternate" title="Building and Breaking Full RSS Feed" />
+
+    <meta name="description" content="&lt;p&gt;Can you partition a factor graph problem, then solve so that the solution is a function of the initial state? This would enable horizontally mapping the factor graph into subproblems and then reducing them together later&lt;/p&gt;" />
+
+    <meta name="tags" content="Fragment" />
+    <meta name="tags" content="Research" />
+    <meta name="tags" content="Factor Graph" />
+    <meta name="tags" content="Map Reduce" />
+
+</head>
+
+<body id="index" class="home">
+        <a href="#content" class="skip">Skip to main content</a>
+        <header id="banner" class="body" aria-label="Site Title">
+                <h1 class="title"><a href="/blog/">Building and Breaking <strong></strong></a></h1>
+        </header><!-- /#banner -->
+        <div class="main">
+        <main id="content" aria-labelledby="main-title">
+<div class="body">
+  <header>
+    <h1 id="main-title" class="entry-title">Factor Graph and Map Reduce - <a href="/blog/category/building.html">Building</a></h1>
+ 
+  </header>
+  <footer class="post-info">
+    <time class="published" datetime="2026-11-29T00:00:00-08:00">
+      Sun 29 November 2026
+    </time>
+    <address class="vcard author">
+      By           <a class="url fn" href="/blog/author/buck-baskin.html">Buck Baskin</a>
+    </address>
+    <div class="tags">
+            <a href="/blog/tag/fragment.html">Fragment</a>
+            <a href="/blog/tag/research.html">Research</a>
+            <a href="/blog/tag/factor-graph.html">Factor Graph</a>
+            <a href="/blog/tag/map-reduce.html">Map Reduce</a>
+    </div>
+  </footer><!-- /.post-info -->
+  <div class="entry-content">
+    <p><a href="/blog/factor-graph-and-map-reduce.html" rel="bookmark"
+         title="Permalink to Factor Graph and Map Reduce">permalink</a></p>
+    <h3 id="idea-can-you-partition-a-factor-graph-problem-then-solve-so-that-the-solution-is-a-function-of-the-initial-state">Idea: Can you partition a factor graph problem, then solve so that the solution is a function of the initial state?<a class="headerlink" href="#idea-can-you-partition-a-factor-graph-problem-then-solve-so-that-the-solution-is-a-function-of-the-initial-state" title="Permanent link">¶</a></h3>
+
+<p>This would enable horizontally mapping the factor graph into subproblems and then reducing them together later</p>
+
+<ul>
+<li>e.g. break the problem down into 4 problems [map], then solve the last 3 problems with the solution a function of the initial state, then solve the first one, which gives the solution that’s the input to the second one, which gives the input to the third, which gives the input to the 4th and that reduces to the final answer
+Hypothesis: is the problem more tractable if you provide a fixed region where the unknown could be in? Say you condition the solution to be in the region of a previous iteration’s solution?</li>
+<li>This seems like it could be liable to get stuck in a local minima
+Hypothesis: If you can partition an arbitrary number of times, this could mean that you could do a swarm optimization of multiple factors, first finding a solution that works for a somewhat arbitrary input, then looking at the solution space of the input that it’s connected to, re-solve for a reduced solution, then repeat. Concept: each input is a space of possible inputs, each solution is a space of possible solutions, and through iteration you try to converge to the [smallest?] ending answer that gives you the final one. But because each one is only dependent on the space of possible answers from the previous iteration (and not the current one) you can run in parallel.</li>
+<li>Hypothesis Hypothesis: This seems like it’d extend nicely to particle representations of the distributions?<ul>
+<li>Maybe this is “kind of” the thesis of path integral particle filtering, which would be treating each particle as a path through the distribution represented by the factor graph and then pruning the ones with low probability. The thing I like less about that mental model is that it has lots of dependencies along the chain and I’d like to avoid dependencies.</li>
+</ul>
+</li>
+</ul>
+
+<p>Related Posts:
+- <a href="/blog/factor-graphs-and-gtsam-review.html">Factor Graphs and GTSAM - Review</a></p>
+  </div><!-- /.entry-content -->
+</div>
+        </main><!-- /#content -->
+        </div>
+        <footer id="contentinfo" class="body">
+                <author>
+                        If you liked this and want to see more, let me know
+                        <a href="https://fosstodon.org/@buck">@buck</a> 
+                        on Mastodon. Check out the 
+                        <a href="/blog/projects.html">projects</a>!
+                </author><!-- /#about -->
+                <address id="about" class="vcard body">
+                Proudly powered by <a href="http://getpelican.com/">Pelican</a>.
+                </address><!-- /#author -->
+        </footer><!-- /#contentinfo -->
+</body>
+</html>

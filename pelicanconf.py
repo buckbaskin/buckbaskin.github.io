@@ -52,5 +52,5 @@ DIRECT_TEMPLATES = ['index', 'tags', 'archives', 'projects']
 MD_INCLUDE_INHERIT_HEADING_DEPTH = False
 
 CONTENT_EMBEDS = {
-    "CARD_PARTIAL": "partials/card_section.html"
+    "CARD_PARTIAL": "partials/card_template.html"
 }

@@ -1,0 +1,14 @@
+<!-- "title": link_text or getattr(target, "title", ""),
+        "url": getattr(target, "url", anchor.attrib.get("href", "#")),
+        "description": getattr(target, "summary", None),
+        "tags": [getattr(tag, "name", str(tag)) for tag in getattr(target, "tags", []) or []],
+-->
+{% for card in section.cards %}
+<aside class="content-card">
+  <header>
+    <h3 class="card-title">Aside: {{ card.title }}</h1>
+    <p>{{ card.description }}</p>
+    <p><a href="{{ card.url }}">Read More</a>
+</aside>
+
+{% endfor %}

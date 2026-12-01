@@ -77,7 +77,7 @@ Setup: Markov chain of 3 hidden states and 3 measurements generates 6 **factors*
 
 **Objective** / Minimization / Maximization: Maximize the value of the graph. The value is the product of all factors `f` of their associated variables. 
 
-{!fragments/factor-graph-map-reduce.md!}
+[Factor Graphs and MapReduce](/blog/factor-graph-and-map-reduce.html){: .card }
 
 ## Section 2 - Modeling Robot Motion
 
