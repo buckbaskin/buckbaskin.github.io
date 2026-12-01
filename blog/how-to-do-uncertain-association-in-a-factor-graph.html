@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+          <title>How to do uncertain association in a factor graph - Building and Breaking</title>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="/blog/theme/css/si
+te.css" />
+        <meta name="tag" content="tag data">
+        <link href="https://buckbaskin.com/blog/feed" type="application/rss+xml" rel="alternate" title="Building and Breaking Full RSS Feed" />
+
+    <meta name="description" content="&lt;p&gt;Motivating Question: How do you encode that the place recognition / loop closure might not be accurate? e.g. in a grid world without many unique features, you may only sometimes identify the correct loop closure.&lt;/p&gt;" />
+
+    <meta name="tags" content="Fragment" />
+    <meta name="tags" content="Research" />
+    <meta name="tags" content="Factor Graph" />
+
+</head>
+
+<body id="index" class="home">
+        <a href="#content" class="skip">Skip to main content</a>
+        <header id="banner" class="body" aria-label="Site Title">
+                <h1 class="title"><a href="/blog/">Building and Breaking <strong></strong></a></h1>
+        </header><!-- /#banner -->
+        <div class="main">
+        <main id="content" aria-labelledby="main-title">
+<div class="body">
+  <header>
+    <h1 id="main-title" class="entry-title">How to do uncertain association in a factor graph - <a href="/blog/category/building.html">Building</a></h1>
+ 
+  </header>
+  <footer class="post-info">
+    <time class="published" datetime="2026-11-29T00:00:00-08:00">
+      Sun 29 November 2026
+    </time>
+    <address class="vcard author">
+      By           <a class="url fn" href="/blog/author/buck-baskin.html">Buck Baskin</a>
+    </address>
+    <div class="tags">
+            <a href="/blog/tag/fragment.html">Fragment</a>
+            <a href="/blog/tag/research.html">Research</a>
+            <a href="/blog/tag/factor-graph.html">Factor Graph</a>
+    </div>
+  </footer><!-- /.post-info -->
+  <div class="entry-content">
+    <p><a href="/blog/how-to-do-uncertain-association-in-a-factor-graph.html" rel="bookmark"
+         title="Permalink to How to do uncertain association in a factor graph">permalink</a></p>
+    <h3 id="idea-how-to-do-uncertain-association-in-a-factor-graph">Idea: How to do uncertain association in a factor graph<a class="headerlink" href="#idea-how-to-do-uncertain-association-in-a-factor-graph" title="Permanent link">¶</a></h3>
+
+<p><strong>Q</strong>: How do you encode that the place recognition / loop closure might not be
+accurate? e.g. in a grid world without many unique features, you may only
+sometimes identify the correct loop closure.</p>
+
+<ul>
+<li><strong>Hypothesis:</strong> The probability of correctly identifying the loop closure can be estimated by the K-nearest-neighbors of the currently observed vector. The most likely loop closure is the single hypothesis for loop closure.<ul>
+<li>If you look at the top 5 you can calculate something like a <a href="https://en.wikipedia.org/wiki/Gini_coefficient">Gini Coefficient</a> where the probability of the loop closure is low if all of the top 5 have about the same distance then it’s low probability but if one is obviously the only close case then it’s high probability.</li>
+<li>This top N match would suggest doing a weighted set of factors where you want to pick the best of N loop closure, but might also think that transitorily there are 2 or more cases with similar probability</li>
+</ul>
+</li>
+<li><strong>Hypothesis:</strong> pick a vector space such that a human doing a SE(3) rotation and translation (affine translation) would think small distances look the same and a non-matching rotation doesn’t look the same. Maybe do something like a RANSAC minimization of the visual projection onto a view sphere, etc to quantitatively do that? What about views of things that are conceptually close but maybe not visually aligned [e.g. very large rotation around a building that’s illuminated differently because of low sun angle]?</li>
+<li><strong>Question</strong>: How could you include loose topographical constraints here? Especially if you have multiple hypothesis for how the topographical connects without a clear metric connection (e.g. you don’t observe many landmarks for a while so you only have maybe very biased/noisy odometry to connect)</li>
+</ul>
+
+<p><strong>Concept</strong>: add a variable that represents a decision between 1 of 2 or 1 of N
+associations, then do multiple directed edges from observation to robot state.
+Optimize the decision variable towards picking one association. When multiple
+are probable, you optimize the joint probability of the observations via the
+factor graph. As one becomes most probable, you're optimizing as if that
+association is most certain.</p>
+
+<ul>
+<li>Risk: Multiple local minima, convergence of factor graph solver</li>
+<li>Risk: Compute time</li>
+</ul>
+
+<p>Related Posts:</p>
+
+<ul>
+<li><a href="/blog/factor-graphs-and-gtsam-review.html">Factor Graphs and GTSAM - Review</a></li>
+</ul>
+  </div><!-- /.entry-content -->
+</div>
+        </main><!-- /#content -->
+        </div>
+        <footer id="contentinfo" class="body">
+                <author>
+                        If you liked this and want to see more, let me know
+                        <a href="https://fosstodon.org/@buck">@buck</a> 
+                        on Mastodon. Check out the 
+                        <a href="/blog/projects.html">projects</a>!
+                </author><!-- /#about -->
+                <address id="about" class="vcard body">
+                Proudly powered by <a href="http://getpelican.com/">Pelican</a>.
+                </address><!-- /#author -->
+        </footer><!-- /#contentinfo -->
+</body>
+</html>

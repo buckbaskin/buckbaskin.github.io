@@ -31,7 +31,7 @@ Related Papers: Digging Deeper
 
 ## Section 1: Overview
 
-{!fragments/algorithm-evaluation.md!}
+[Algorithm Evaluation](/blog/algorithm-evaluation.html){: .card }
 
 Key idea:
 
@@ -53,11 +53,11 @@ Key idea:
 - **sub Q**: How can you do uncertain associations? e.g. did you see the same place for loop closure, or did you see the same
     - **A**: This isn't covered, but I think you could do some sort of decision variable to probabilistically weight one of two or one of N associations as the correct one and then optimize the decision variable which would in turn constrain the optimization to adjust the bundle towards one association or the other (or the joint probability of multiple)
 
-{!fragments/factor-graph-uncertain-association.md!}
+[Factor Graph Uncertain Association](/blog/how-to-do-uncertain-association-in-a-factor-graph.html){: .card }
 
-{!fragments/factor-graph-handoff-with-ekf.md!}
+[Factor Graph Cooperative Handoff with EKFs](blog/factor-graph-cooperative-handoff-with-ekfs.html){: .card }
 
-{!fragments/factor-graph-anytime-algorithm.md!}
+[Factor Graph as Anytime Algorithms](blog/factor-graph-as-anytime-algorithms.html){: .card }
 
 > GTSAM exploits sparsity to be computationally efficient. Typically measurements only provide information on the relationship between a handful of variables, and hence the resulting factor graph will be sparsely connected.
 
@@ -97,7 +97,7 @@ Note: It seems like the variables are just represented as integers? Yes, and the
 
 Neat: They use shared pointers to do an approximation of common subexpression elimination: For example: if you re-use the same noise model for multiple factors, then you can point them all at the same noise model shared pointer and not have to reallocate it, etc.
 
-{!fragments/factor-graph-dsl.md!}
+[Factor Graph DSL Interface](/blog/factor-graph-dsl-interface.html){: .card }
 
 ### Section 2.3 Factor Graphs vs Values
 
@@ -176,7 +176,7 @@ First order understanding is that it’s something like “all the partial deriv
 
 Note: also in the boost::make_shared world, I wonder if it is compatible with the new standard shared_ptr
 
-{!fragments/formak-integration-with-gtsam.md!}
+[FormaK Integration with GTSAM](blog/integrate-formak-with-gtsam-to-generate-factors-variables-and-factor-graphs.html){: .card }
 
 ## Section 4 PoseSLAM
 
@@ -184,7 +184,7 @@ Note: also in the boost::make_shared world, I wonder if it is compatible with th
 
 Model: odometry and then 2D lidar, which constrains pose to pose motion (lidar odometry) and loop closure (place recognition)
 
-{!fragments/generative-models-for-place-recognition.md!}
+[How do Generative Models Overlap with Place Recognition](blog/how-do-generative-models-overlap-with-place-recognition.html){: .card }
 
 ## Section 5: Landmark-based SLAM
 

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+          <title>Factor Graph as Anytime Algorithms - Building and Breaking</title>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="/blog/theme/css/si
+te.css" />
+        <meta name="tag" content="tag data">
+        <link href="https://buckbaskin.com/blog/feed" type="application/rss+xml" rel="alternate" title="Building and Breaking Full RSS Feed" />
+
+    <meta name="description" content="&lt;p&gt;How to make factor graphs into anytime algorithms?&lt;/p&gt;" />
+
+    <meta name="tags" content="Fragment" />
+    <meta name="tags" content="Research" />
+    <meta name="tags" content="Factor Graph" />
+    <meta name="tags" content="Anytime Algorithm" />
+
+</head>
+
+<body id="index" class="home">
+        <a href="#content" class="skip">Skip to main content</a>
+        <header id="banner" class="body" aria-label="Site Title">
+                <h1 class="title"><a href="/blog/">Building and Breaking <strong></strong></a></h1>
+        </header><!-- /#banner -->
+        <div class="main">
+        <main id="content" aria-labelledby="main-title">
+<div class="body">
+  <header>
+    <h1 id="main-title" class="entry-title">Factor Graph as Anytime Algorithms - <a href="/blog/category/building.html">Building</a></h1>
+ 
+  </header>
+  <footer class="post-info">
+    <time class="published" datetime="2026-11-29T00:00:00-08:00">
+      Sun 29 November 2026
+    </time>
+    <address class="vcard author">
+      By           <a class="url fn" href="/blog/author/buck-baskin.html">Buck Baskin</a>
+    </address>
+    <div class="tags">
+            <a href="/blog/tag/fragment.html">Fragment</a>
+            <a href="/blog/tag/research.html">Research</a>
+            <a href="/blog/tag/factor-graph.html">Factor Graph</a>
+            <a href="/blog/tag/anytime-algorithm.html">Anytime Algorithm</a>
+    </div>
+  </footer><!-- /.post-info -->
+  <div class="entry-content">
+    <p><a href="/blog/factor-graph-as-anytime-algorithms.html" rel="bookmark"
+         title="Permalink to Factor Graph as Anytime Algorithms">permalink</a></p>
+    <h3 id="how-to-make-factor-graphs-into-anytime-algorithms">How to make factor graphs into anytime algorithms?<a class="headerlink" href="#how-to-make-factor-graphs-into-anytime-algorithms" title="Permanent link">¶</a></h3>
+
+<ul>
+<li>What about resumable, checkpointable [maybe already the case]?<ul>
+<li>Hypothesis: I think this would require externalizing the iteration logic to terminate for convergence or time and allow for storing the most recently fully-completed <code>Values</code></li>
+</ul>
+</li>
+<li>What about cache aware, cache oblivious? [this seems less straightforward]</li>
+<li>data oriented design patterns seem possibly helpful here? <a href="https://www.dataorienteddesign.com/dodmain/node16.html">https://www.dataorienteddesign.com/dodmain/node16.html</a> or <a href="https://www.dataorienteddesign.com/dodbook/">https://www.dataorienteddesign.com/dodbook/</a></li>
+<li>What about constant memory? Sublinear memory usage? The sparsity of the graph/computation already helps here (so we’re somewhere less than quadratic in all the elements [fully connected graph] and then the bipartite structure helps reduce the constant factor any element only connects to “half” the graph at most)</li>
+</ul>
+
+<p>Related Posts:</p>
+
+<ul>
+<li><a href="/blog/factor-graphs-and-gtsam-review.html">Factor Graphs and GTSAM - Review</a></li>
+</ul>
+  </div><!-- /.entry-content -->
+</div>
+        </main><!-- /#content -->
+        </div>
+        <footer id="contentinfo" class="body">
+                <author>
+                        If you liked this and want to see more, let me know
+                        <a href="https://fosstodon.org/@buck">@buck</a> 
+                        on Mastodon. Check out the 
+                        <a href="/blog/projects.html">projects</a>!
+                </author><!-- /#about -->
+                <address id="about" class="vcard body">
+                Proudly powered by <a href="http://getpelican.com/">Pelican</a>.
+                </address><!-- /#author -->
+        </footer><!-- /#contentinfo -->
+</body>
+</html>

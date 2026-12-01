@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+          <title>Factor Graph Cooperative Handoff with EKFs - Building and Breaking</title>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="/blog/theme/css/si
+te.css" />
+        <meta name="tag" content="tag data">
+        <link href="https://buckbaskin.com/blog/feed" type="application/rss+xml" rel="alternate" title="Building and Breaking Full RSS Feed" />
+
+    <meta name="description" content="&lt;p&gt;Idea Version 1: Solve for EKF parameters that most accurately replicates the factor graph outcome across all time steps. Initial states, motion model, motion noise, sensor model, sensor noise, etc.&lt;/p&gt;" />
+
+    <meta name="tags" content="Fragment" />
+    <meta name="tags" content="Research" />
+    <meta name="tags" content="Factor Graph" />
+    <meta name="tags" content="EKF" />
+
+</head>
+
+<body id="index" class="home">
+        <a href="#content" class="skip">Skip to main content</a>
+        <header id="banner" class="body" aria-label="Site Title">
+                <h1 class="title"><a href="/blog/">Building and Breaking <strong></strong></a></h1>
+        </header><!-- /#banner -->
+        <div class="main">
+        <main id="content" aria-labelledby="main-title">
+<div class="body">
+  <header>
+    <h1 id="main-title" class="entry-title">Factor Graph Cooperative Handoff with EKFs - <a href="/blog/category/building.html">Building</a></h1>
+ 
+  </header>
+  <footer class="post-info">
+    <time class="published" datetime="2026-11-29T00:00:00-08:00">
+      Sun 29 November 2026
+    </time>
+    <address class="vcard author">
+      By           <a class="url fn" href="/blog/author/buck-baskin.html">Buck Baskin</a>
+    </address>
+    <div class="tags">
+            <a href="/blog/tag/fragment.html">Fragment</a>
+            <a href="/blog/tag/research.html">Research</a>
+            <a href="/blog/tag/factor-graph.html">Factor Graph</a>
+            <a href="/blog/tag/ekf.html">EKF</a>
+    </div>
+  </footer><!-- /.post-info -->
+  <div class="entry-content">
+    <p><a href="/blog/factor-graph-cooperative-handoff-with-ekfs.html" rel="bookmark"
+         title="Permalink to Factor Graph Cooperative Handoff with EKFs">permalink</a></p>
+    <h3 id="idea-factor-graph-cooperative-handoff-with-ekfs">Idea: Factor Graph cooperative handoff with EKFs<a class="headerlink" href="#idea-factor-graph-cooperative-handoff-with-ekfs" title="Permanent link">¶</a></h3>
+
+<ul>
+<li>Idea Version 1: Solve for EKF parameters that most accurately replicates the factor graph outcome across all time steps. Initial states, motion model, motion noise, sensor model, sensor noise, etc.</li>
+<li>Idea Version 2: Solve for an EKF that most accurately represents the expected next time steps as part of the factor graph solution. How do you set up a known EKF model to most accurately model the noise for an unknown roll out (say 1 second after the factor graph horizon)</li>
+<li>Idea Version 3: Given memoized EKF updates since the last factor graph solution, how can you use that information to speed up convergence of the factor graph algorithm?</li>
+</ul>
+
+<p>...</p>
+
+<p>Code: <code>Marginals marginals(graph, result);</code></p>
+
+<p><strong>Q</strong>: This calculation is done by running a function on the graph and the result. What is the algorithm to recover the marginals?</p>
+
+<ul>
+<li><strong>A</strong>: <a href="https://people.csail.mit.edu/kaess/pub/Kaess09ras.pdf">Covariance Recovery from a Square Root Information Matrix for Data Association</a></li>
+</ul>
+
+<p>Idea follow up: if you’re recovering the marginals, this seems like a good way
+to hand off to an EKF (maybe with some adjustment function to make sure that
+the EKF converges to the expected future marginals). Ideally, this could also
+be done in a fast [approximate] way to compute the last marginal (the only
+thing the EKF would do) without necessarily needing to compute all marginals.
+If you can’t do that, then ideally, you can have some previous marginal and
+incrementally update. You could also solve for the best EKF configuration as
+part of factors and variables in the graph.</p>
+
+<p><strong>Idea</strong>: You could also handoff to model-based extrapolation [hopefully fast to compute and accurate enough for short time periods] or low pass filtering [low compute use, maybe with longer accuracy window than extrapolation and less compute than EKF]</p>
+
+<p>Related Posts:</p>
+
+<ul>
+<li><a href="/blog/factor-graphs-and-gtsam-review.html">Factor Graphs and GTSAM - Review</a></li>
+</ul>
+  </div><!-- /.entry-content -->
+</div>
+        </main><!-- /#content -->
+        </div>
+        <footer id="contentinfo" class="body">
+                <author>
+                        If you liked this and want to see more, let me know
+                        <a href="https://fosstodon.org/@buck">@buck</a> 
+                        on Mastodon. Check out the 
+                        <a href="/blog/projects.html">projects</a>!
+                </author><!-- /#about -->
+                <address id="about" class="vcard body">
+                Proudly powered by <a href="http://getpelican.com/">Pelican</a>.
+                </address><!-- /#author -->
+        </footer><!-- /#contentinfo -->
+</body>
+</html>

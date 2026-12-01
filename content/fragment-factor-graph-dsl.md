@@ -1,7 +1,14 @@
-
+---
+Title: Factor Graph DSL Interface
+Category: Building
+Tags: Fragment, Research, Factor Graph
+Date: 2026-11-29
+Updated: 2026-11-30
+Summary: Define an alternate [modern?] C++ interface to the GTSAM math
+Status: Hidden
 ---
 
-### Fragments: Idea: Factor Graph DSL interface
+### Idea: Factor Graph DSL interface
 
 General idea: define an alternate [modern?] C++ interface to the GTSAM math
 
@@ -16,5 +23,7 @@ General idea: define an alternate [modern?] C++ interface to the GTSAM math
 
 **Hypothesis** for an alternate wrapper: When assembling the graph at compile time or constraining the graph at compile time, try to avoid an arbitrary stack of templates, e.g. `Factor<A, Factor<B, Factor<C, …>>>` if you can instead do something like `array<Factor>{A, B, C, ...}` ?
 
----
 
+Related Posts:
+
+- [Factor Graphs and GTSAM - Review]({filename}/factor-graphs-and-gtsam-review.md)

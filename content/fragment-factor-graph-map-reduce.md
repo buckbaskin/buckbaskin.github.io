@@ -19,5 +19,7 @@ Hypothesis: If you can partition an arbitrary number of times, this could mean t
 - Hypothesis Hypothesis: This seems like it’d extend nicely to particle representations of the distributions?
     - Maybe this is “kind of” the thesis of path integral particle filtering, which would be treating each particle as a path through the distribution represented by the factor graph and then pruning the ones with low probability. The thing I like less about that mental model is that it has lots of dependencies along the chain and I’d like to avoid dependencies.
 
+
 Related Posts:
+
 - [Factor Graphs and GTSAM - Review]({filename}/factor-graphs-and-gtsam-review.md)

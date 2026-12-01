@@ -78,15 +78,18 @@ the GTSAM project to learn key concepts for working with factor graphs.</p>
 
 <h2 id="section-1-overview">Section 1: Overview<a class="headerlink" href="#section-1-overview" title="Permanent link">¶</a></h2>
 
-<hr>
+<!-- "title": link_text or getattr(target, "title", ""),
+        "url": getattr(target, "url", anchor.attrib.get("href", "#")),
+        "description": getattr(target, "summary", None),
+        "tags": [getattr(tag, "name", str(tag)) for tag in getattr(target, "tags", []) or []],
+-->
+<aside class="content-card">
+  <header>
+    <h3 class="card-title">Aside: Algorithm Evaluation</h1>
+    <p><p>Use existing algorithm as accuracy reference, then demonstrate reduced compute time?</p></p>
+    <p><a href="algorithm-evaluation.html">Read More</a>
+</aside>
 
-<h3 id="fragment-idea-algorithm-evaluation">Fragment: Idea: Algorithm Evaluation<a class="headerlink" href="#fragment-idea-algorithm-evaluation" title="Permanent link">¶</a></h3>
-
-<ul>
-<li>Use existing algorithm as accuracy reference, then demonstrate reduced compute time?</li>
-</ul>
-
-<hr>
 
 <p>Key idea:</p>
 
@@ -120,86 +123,32 @@ the GTSAM project to learn key concepts for working with factor graphs.</p>
 </li>
 </ul>
 
-<hr>
+<!-- "title": link_text or getattr(target, "title", ""),
+        "url": getattr(target, "url", anchor.attrib.get("href", "#")),
+        "description": getattr(target, "summary", None),
+        "tags": [getattr(tag, "name", str(tag)) for tag in getattr(target, "tags", []) or []],
+-->
+<aside class="content-card">
+  <header>
+    <h3 class="card-title">Aside: How to do uncertain association in a factor graph</h1>
+    <p><p>Motivating Question: How do you encode that the place recognition / loop closure might not be accurate? e.g. in a grid world without many unique features, you may only sometimes identify the correct loop closure.</p></p>
+    <p><a href="how-to-do-uncertain-association-in-a-factor-graph.html">Read More</a>
+</aside>
 
-<h3 id="fragment-idea-how-to-do-uncertain-association-in-a-factor-graph">Fragment: Idea: How to do uncertain association in a factor graph<a class="headerlink" href="#fragment-idea-how-to-do-uncertain-association-in-a-factor-graph" title="Permanent link">¶</a></h3>
+<aside class="content-card">
+  <header>
+    <h3 class="card-title">Aside: Factor Graph Cooperative Handoff with EKFs</h1>
+    <p><p>Idea Version 1: Solve for EKF parameters that most accurately replicates the factor graph outcome across all time steps. Initial states, motion model, motion noise, sensor model, sensor noise, etc.</p></p>
+    <p><a href="factor-graph-cooperative-handoff-with-ekfs.html">Read More</a>
+</aside>
 
-<p><strong>Q</strong>: How do you encode that the place recognition / loop closure might not be
-accurate? e.g. in a grid world without many unique features, you may only
-sometimes identify the correct loop closure.</p>
+<aside class="content-card">
+  <header>
+    <h3 class="card-title">Aside: Factor Graph as Anytime Algorithms</h1>
+    <p><p>How to make factor graphs into anytime algorithms?</p></p>
+    <p><a href="factor-graph-as-anytime-algorithms.html">Read More</a>
+</aside>
 
-<ul>
-<li><strong>Hypothesis:</strong> The probability of correctly identifying the loop closure can be estimated by the K-nearest-neighbors of the currently observed vector. The most likely loop closure is the single hypothesis for loop closure.<ul>
-<li>If you look at the top 5 you can calculate something like a <a href="https://en.wikipedia.org/wiki/Gini_coefficient">Gini Coefficient</a> where the probability of the loop closure is low if all of the top 5 have about the same distance then it’s low probability but if one is obviously the only close case then it’s high probability.</li>
-<li>This top N match would suggest doing a weighted set of factors where you want to pick the best of N loop closure, but might also think that transitorily there are 2 or more cases with similar probability</li>
-</ul>
-</li>
-<li><strong>Hypothesis:</strong> pick a vector space such that a human doing a SE(3) rotation and translation (affine translation) would think small distances look the same and a non-matching rotation doesn’t look the same. Maybe do something like a RANSAC minimization of the visual projection onto a view sphere, etc to quantitatively do that? What about views of things that are conceptually close but maybe not visually aligned [e.g. very large rotation around a building that’s illuminated differently because of low sun angle]?</li>
-<li><strong>Question</strong>: How could you include loose topographical constraints here? Especially if you have multiple hypothesis for how the topographical connects without a clear metric connection (e.g. you don’t observe many landmarks for a while so you only have maybe very biased/noisy odometry to connect)</li>
-</ul>
-
-<p><strong>Concept</strong>: add a variable that represents a decision between 1 of 2 or 1 of N
-associations, then do multiple directed edges from observation to robot state.
-Optimize the decision variable towards picking one association. When multiple
-are probable, you optimize the joint probability of the observations via the
-factor graph. As one becomes most probable, you're optimizing as if that
-association is most certain.</p>
-
-<ul>
-<li>Risk: Multiple local minima, convergence of factor graph solver</li>
-<li>Risk: Compute time</li>
-</ul>
-
-<hr>
-
-<hr>
-
-<h3 id="fragment-idea-factor-graph-cooperative-handoff-with-ekfs">Fragment: Idea: Factor Graph cooperative handoff with EKFs<a class="headerlink" href="#fragment-idea-factor-graph-cooperative-handoff-with-ekfs" title="Permanent link">¶</a></h3>
-
-<ul>
-<li>Idea Version 1: Solve for an EKF that most accurately replicates the factor graph outcome across all time steps. Initial states, motion model, motion noise, sensor model, sensor noise, etc.</li>
-<li>Idea Version 2: Solve for an EKF that most accurately represents the expected next time steps as part of the factor graph solution. How do you set up a known EKF model to most accurately model the noise for an unknown roll out (say 1 second after the factor graph horizon)</li>
-<li>Idea Version 3: Given memoized EKF updates since the last factor graph solution, how can you use that information to speed up convergence of the factor graph algorithm?</li>
-</ul>
-
-<p>...</p>
-
-<p>Code: <code>Marginals marginals(graph, result);</code></p>
-
-<p><strong>Q</strong>: This calculation is done by running a function on the graph and the result. What is the algorithm to recover the marginals?</p>
-
-<ul>
-<li><strong>A</strong>: <a href="https://people.csail.mit.edu/kaess/pub/Kaess09ras.pdf">Covariance Recovery from a Square Root Information Matrix for Data Association</a></li>
-</ul>
-
-<p>Idea follow up: if you’re recovering the marginals, this seems like a good way
-to hand off to an EKF (maybe with some adjustment function to make sure that
-the EKF converges to the expected future marginals). Ideally, this could also
-be done in a fast [approximate] way to compute the last marginal (the only
-thing the EKF would do) without necessarily needing to compute all marginals.
-If you can’t do that, then ideally, you can have some previous marginal and
-incrementally update. You could also solve for the best EKF configuration as
-part of factors and variables in the graph.</p>
-
-<p><strong>Idea</strong>: You could also handoff to model-based extrapolation [hopefully fast to compute and accurate enough for short time periods] or low pass filtering [low compute use, maybe with longer accuracy window than extrapolation and less compute than EKF]</p>
-
-<hr>
-
-<hr>
-
-<h3 id="fragment-q-how-to-make-factor-graphs-anytime-algorithm">Fragment: Q: How to make factor graphs anytime algorithm?<a class="headerlink" href="#fragment-q-how-to-make-factor-graphs-anytime-algorithm" title="Permanent link">¶</a></h3>
-
-<ul>
-<li>What about resumable, checkpointable [maybe already the case]?<ul>
-<li>Hypothesis: I think this would require externalizing the iteration logic to terminate for convergence or time and allow for storing the most recently fully-completed <code>Values</code></li>
-</ul>
-</li>
-<li>What about cache aware, cache oblivious? [this seems less straightforward]</li>
-<li>data oriented design patterns seem possibly helpful here? <a href="https://www.dataorienteddesign.com/dodmain/node16.html">https://www.dataorienteddesign.com/dodmain/node16.html</a> or <a href="https://www.dataorienteddesign.com/dodbook/">https://www.dataorienteddesign.com/dodbook/</a></li>
-<li>What about constant memory? Sublinear memory usage? The sparsity of the graph/computation already helps here (so we’re somewhere less than quadratic in all the elements [fully connected graph] and then the bipartite structure helps reduce the constant factor any element only connects to “half” the graph at most)</li>
-</ul>
-
-<hr>
 
 <blockquote>
 <p>GTSAM exploits sparsity to be computationally efficient. Typically measurements only provide information on the relationship between a handful of variables, and hence the resulting factor graph will be sparsely connected.</p>
@@ -260,26 +209,18 @@ part of factors and variables in the graph.</p>
 
 <p>Neat: They use shared pointers to do an approximation of common subexpression elimination: For example: if you re-use the same noise model for multiple factors, then you can point them all at the same noise model shared pointer and not have to reallocate it, etc.</p>
 
-<hr>
+<!-- "title": link_text or getattr(target, "title", ""),
+        "url": getattr(target, "url", anchor.attrib.get("href", "#")),
+        "description": getattr(target, "summary", None),
+        "tags": [getattr(tag, "name", str(tag)) for tag in getattr(target, "tags", []) or []],
+-->
+<aside class="content-card">
+  <header>
+    <h3 class="card-title">Aside: Factor Graph DSL Interface</h1>
+    <p><p>Define an alternate [modern?] C++ interface to the GTSAM math</p></p>
+    <p><a href="factor-graph-dsl-interface.html">Read More</a>
+</aside>
 
-<h3 id="fragments-idea-factor-graph-dsl-interface">Fragments: Idea: Factor Graph DSL interface<a class="headerlink" href="#fragments-idea-factor-graph-dsl-interface" title="Permanent link">¶</a></h3>
-
-<p>General idea: define an alternate [modern?] C++ interface to the GTSAM math</p>
-
-<p><strong>Aside</strong>: the example code sets up shared pointers, which seems like it could lead to lots of runtime memory allocation when setting up and evolving the graph. Could this potentially be an area to minimize, e.g. by setting up an arena of maximum size and pre-allocate or setting up equivalent math but with a fixed ahead-of-time statically-allocated memory structure?</p>
-
-<ul>
-<li>Goal: statically allocate the graph and compress memory footprint into a contiguous block, hoping to show improved performance by reduced memory access and removing memory allocation/deallocation from the loop</li>
-<li>Hypothesis: I can make a new frontend but still call the underlying math</li>
-<li>Hypothesis: This static allocation / known structure could unlock some interesting common-subexpression-elimination opportunities to increase the speed of the graph</li>
-<li>Hypothesis: If you're laying out memory structurally, could you make it cache-line-aware or cache-oblivious in how you lay out terms so you maximize parallel processing and hot L1, etc. data reuse?</li>
-</ul>
-
-<p><strong>Aside</strong>: it seems like a DSL that constexpr compiles itself could be helpful to pull errors to compile time? e.g. what if you use different shapes for assumptions about the integers in the graph, like saying you assume one state is Pose2d for its prior but then the binary factor to the next state assumes it’s Pose3d?</p>
-
-<p><strong>Hypothesis</strong> for an alternate wrapper: When assembling the graph at compile time or constraining the graph at compile time, try to avoid an arbitrary stack of templates, e.g. <code>Factor&lt;A, Factor&lt;B, Factor&lt;C, …&gt;&gt;&gt;</code> if you can instead do something like <code>array&lt;Factor&gt;{A, B, C, ...}</code> ?</p>
-
-<hr>
 
 <h3 id="section-23-factor-graphs-vs-values">Section 2.3 Factor Graphs vs Values<a class="headerlink" href="#section-23-factor-graphs-vs-values" title="Permanent link">¶</a></h3>
 
@@ -385,13 +326,18 @@ Many of our users, when attempting to create a custom factor, are initially surp
 
 <p>Note: also in the boost::make_shared world, I wonder if it is compatible with the new standard shared_ptr</p>
 
-<hr>
+<!-- "title": link_text or getattr(target, "title", ""),
+        "url": getattr(target, "url", anchor.attrib.get("href", "#")),
+        "description": getattr(target, "summary", None),
+        "tags": [getattr(tag, "name", str(tag)) for tag in getattr(target, "tags", []) or []],
+-->
+<aside class="content-card">
+  <header>
+    <h3 class="card-title">Aside: Integrate FormaK with GTSAM to generate factors, variables and factor graphs</h1>
+    <p><p>I could also do some <a href="https://github.com/buckbaskin/formak">FormaK</a> integrations where a custom factor is generated that uses sympy and some <em>waves magic wand</em> to generate the custom factors for you. Then you can get an executor type pattern that assembles a FactorGraph for you as data comes in (e.g. unbounded, a fixed/constrained memory size, fixed/constrained factor size, fixed/constrained variable size, something dynamic based on compute time?)</p></p>
+    <p><a href="integrate-formak-with-gtsam-to-generate-factors-variables-and-factor-graphs.html">Read More</a>
+</aside>
 
-<h3 id="fragment-idea-integrate-formak-with-gtsam-to-generate-factors">Fragment: Idea: Integrate FormaK with GTSAM to generate factors<a class="headerlink" href="#fragment-idea-integrate-formak-with-gtsam-to-generate-factors" title="Permanent link">¶</a></h3>
-
-<p>I could also do some <a href="https://github.com/buckbaskin/formak">FormaK</a> integrations where a custom factor is generated that uses sympy and some <em>waves magic wand</em> to generate the custom factors for you. Then you can get an executor type pattern that assembles a FactorGraph for you as data comes in (e.g. unbounded, a fixed/constrained memory size, fixed/constrained factor size, fixed/constrained variable size, something dynamic based on compute time?)</p>
-
-<hr>
 
 <h2 id="section-4-poseslam">Section 4 PoseSLAM<a class="headerlink" href="#section-4-poseslam" title="Permanent link">¶</a></h2>
 
@@ -401,18 +347,18 @@ Many of our users, when attempting to create a custom factor, are initially surp
 
 <p>Model: odometry and then 2D lidar, which constrains pose to pose motion (lidar odometry) and loop closure (place recognition)</p>
 
-<hr>
+<!-- "title": link_text or getattr(target, "title", ""),
+        "url": getattr(target, "url", anchor.attrib.get("href", "#")),
+        "description": getattr(target, "summary", None),
+        "tags": [getattr(tag, "name", str(tag)) for tag in getattr(target, "tags", []) or []],
+-->
+<aside class="content-card">
+  <header>
+    <h3 class="card-title">Aside: How do Generative Models Overlap with Place Recognition</h1>
+    <p><p>Generative models for identifying the same object viewed from different angles could be helpful for place recognition from multiple angles (close in encoding space)</p></p>
+    <p><a href="how-do-generative-models-overlap-with-place-recognition.html">Read More</a>
+</aside>
 
-<h3 id="fragment-idea-how-do-generative-models-overlap-with-place-recognition">Fragment: Idea: How do Generative Models Overlap with Place Recognition<a class="headerlink" href="#fragment-idea-how-do-generative-models-overlap-with-place-recognition" title="Permanent link">¶</a></h3>
-
-<p><strong>Aside</strong>: Generative models for identifying the same object viewed from different angles could be helpful for place recognition from multiple angles (close in encoding space)</p>
-
-<ul>
-<li>Q: can you train those online? or can you update a fine-tuning “lens” approach online?</li>
-<li>Extension: generative models for identifying the relative pose of two viewpoints to provide a probabilistic factor constraint</li>
-</ul>
-
-<hr>
 
 <h2 id="section-5-landmark-based-slam">Section 5: Landmark-based SLAM<a class="headerlink" href="#section-5-landmark-based-slam" title="Permanent link">¶</a></h2>
 

@@ -1,7 +1,14 @@
-
+---
+Title: How to do uncertain association in a factor graph
+Category: Building
+Tags: Fragment, Research, Factor Graph
+Date: 2026-11-29
+Updated: 2026-11-30
+Summary: Motivating Question: How do you encode that the place recognition / loop closure might not be accurate? e.g. in a grid world without many unique features, you may only sometimes identify the correct loop closure.
+Status: Hidden
 ---
 
-### Fragment: Idea: How to do uncertain association in a factor graph
+### Idea: How to do uncertain association in a factor graph
 
 **Q**: How do you encode that the place recognition / loop closure might not be
 accurate? e.g. in a grid world without many unique features, you may only
@@ -23,5 +30,7 @@ association is most certain.
 - Risk: Multiple local minima, convergence of factor graph solver
 - Risk: Compute time
 
----
 
+Related Posts:
+
+- [Factor Graphs and GTSAM - Review]({filename}/factor-graphs-and-gtsam-review.md)
