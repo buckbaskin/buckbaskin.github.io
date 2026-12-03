@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+          <title>How to calculate gradient and variance w.r.t. lidar matching? - Building and Breaking</title>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="/blog/theme/css/si
+te.css" />
+        <meta name="tag" content="tag data">
+        <link href="https://buckbaskin.com/blog/feed" type="application/rss+xml" rel="alternate" title="Building and Breaking Full RSS Feed" />
+
+    <meta name="description" content="&lt;p&gt;Hypothesis: sum of vector perpendicular to a plane in a point-to-plane matching struture&lt;/p&gt;" />
+
+    <meta name="tags" content="Fragment" />
+    <meta name="tags" content="Research" />
+    <meta name="tags" content="Optimization" />
+
+</head>
+
+<body id="index" class="home">
+        <a href="#content" class="skip">Skip to main content</a>
+        <header id="banner" class="body" aria-label="Site Title">
+                <h1 class="title"><a href="/blog/">Building and Breaking <strong></strong></a></h1>
+        </header><!-- /#banner -->
+        <div class="main">
+        <main id="content" aria-labelledby="main-title">
+<div class="body">
+  <header>
+    <h1 id="main-title" class="entry-title">How to calculate gradient and variance w.r.t. lidar matching? - <a href="/blog/category/building.html">Building</a></h1>
+ 
+  </header>
+  <footer class="post-info">
+    <time class="published" datetime="2026-12-02T00:00:00-08:00">
+      Wed 02 December 2026
+    </time>
+    <address class="vcard author">
+      By           <a class="url fn" href="/blog/author/buck-baskin.html">Buck Baskin</a>
+    </address>
+    <div class="tags">
+            <a href="/blog/tag/fragment.html">Fragment</a>
+            <a href="/blog/tag/research.html">Research</a>
+            <a href="/blog/tag/optimization.html">Optimization</a>
+    </div>
+  </footer><!-- /.post-info -->
+  <div class="entry-content">
+    <p><a href="/blog/how-to-calculate-gradient-and-variance-wrt-lidar-matching.html" rel="bookmark"
+         title="Permalink to How to calculate gradient and variance w.r.t. lidar matching?">permalink</a></p>
+    <p><strong>Question:</strong> How to calculate gradient and variance w.r.t. lidar matching?</p>
+
+<p>Hypothesis: sum of vector perpendicular to a plane in a point-to-plane matching structure</p>
+
+<p><strong>Idea:</strong> point to plane registration distance for each point, then</p>
+
+<ul>
+<li>two metrics:<ul>
+<li>distance to plane (minimize this)</li>
+<li>direction of plane surface (maybe characterize as plane normals)</li>
+</ul>
+</li>
+<li>Estimate variance / quality by matching minimized distance along the normal, calculate variance as variability distances along each axis</li>
+<li>Observe variability directions as normals, it feels like there’s some operation to identify if there are directions that aren’t well constrained (low condition number? low rank?) on certain axis to indicate high variability.</li>
+<li>
+<p>If you drive down a straight corridor and can’t see the end, then you have no info about how far along you are, but should have nice matches.</p>
+</li>
+<li>
+<p>[ ] I think there’s a paper to find about point to plane lidar registration</p>
+<ul>
+<li>[ ] maybe <a href="https://arxiv.org/pdf/2305.00287">https://arxiv.org/pdf/2305.00287</a> “An Efficient Plane Extraction Approach for Bundle Adjustment on LiDAR Point clouds”</li>
+<li>[ ] maybe it’s a scaramuzza paper I’m thinking of? less likely</li>
+</ul>
+</li>
+</ul>
+
+<p><strong>Aside:</strong> planes are nice because you can fit them out of the critical path in a mapping process, then you just take individual points from the new input scans</p>
+
+<p>Related Posts:</p>
+
+<ul>
+<li><a href="/blog/handling-constrained-optimization-in-factor-graphs-for-autonomous-navigation-review.html">Handling Constrained Optimization in Factor Graphs for Autonomous Navigation - Review</a></li>
+</ul>
+  </div><!-- /.entry-content -->
+</div>
+        </main><!-- /#content -->
+        </div>
+        <footer id="contentinfo" class="body">
+                <author>
+                        If you liked this and want to see more, let me know
+                        <a href="https://fosstodon.org/@buck">@buck</a> 
+                        on Mastodon. Check out the 
+                        <a href="/blog/projects.html">projects</a>!
+                </author><!-- /#about -->
+                <address id="about" class="vcard body">
+                Proudly powered by <a href="http://getpelican.com/">Pelican</a>.
+                </address><!-- /#author -->
+        </footer><!-- /#contentinfo -->
+</body>
+</html>

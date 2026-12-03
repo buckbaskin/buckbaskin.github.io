@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+          <title>Project Idea: Prototype Constrained Optimization with Factor Graph - Building and Breaking</title>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="/blog/theme/css/si
+te.css" />
+        <meta name="tag" content="tag data">
+        <link href="https://buckbaskin.com/blog/feed" type="application/rss+xml" rel="alternate" title="Building and Breaking Full RSS Feed" />
+
+    <meta name="description" content="&lt;p&gt;See if I can achieve a simpler optimization structure with the same constraint outcome&lt;/p&gt;" />
+
+    <meta name="tags" content="Fragment" />
+    <meta name="tags" content="Research" />
+    <meta name="tags" content="Optimization" />
+
+</head>
+
+<body id="index" class="home">
+        <a href="#content" class="skip">Skip to main content</a>
+        <header id="banner" class="body" aria-label="Site Title">
+                <h1 class="title"><a href="/blog/">Building and Breaking <strong></strong></a></h1>
+        </header><!-- /#banner -->
+        <div class="main">
+        <main id="content" aria-labelledby="main-title">
+<div class="body">
+  <header>
+    <h1 id="main-title" class="entry-title">Project Idea: Prototype Constrained Optimization with Factor Graph - <a href="/blog/category/building.html">Building</a></h1>
+ 
+  </header>
+  <footer class="post-info">
+    <time class="published" datetime="2026-12-02T00:00:00-08:00">
+      Wed 02 December 2026
+    </time>
+    <address class="vcard author">
+      By           <a class="url fn" href="/blog/author/buck-baskin.html">Buck Baskin</a>
+    </address>
+    <div class="tags">
+            <a href="/blog/tag/fragment.html">Fragment</a>
+            <a href="/blog/tag/research.html">Research</a>
+            <a href="/blog/tag/optimization.html">Optimization</a>
+    </div>
+  </footer><!-- /.post-info -->
+  <div class="entry-content">
+    <p><a href="/blog/project-idea-prototype-constrained-optimization-with-factor-graph.html" rel="bookmark"
+         title="Permalink to Project Idea: Prototype Constrained Optimization with Factor Graph">permalink</a></p>
+    <p>The paper <a href="/blog/handling-constrained-optimization-in-factor-graphs-for-autonomous-navigation-review.html">Handling Constrained Optimization in Factor Graphs for Autonomous
+Navigation -
+Review</a>
+applies the constraint variables update separately from the Lagrange Multiplier
+factors separately. It’s not fully clear why. Maybe you keep each separate so
+you’re updating in a “linear” regime one variable at a time. I guess iterative
+least squares somewhat assumes a linear system, although they also mention a
+linearization step.</p>
+
+<p>It seems intuitively to me like we could set this up with something a little more straightforward than my understanding of their method, but maybe I’m also not fully understanding the complexity of actually condensing the idea to the implementation.</p>
+
+<ul>
+<li>Maybe the resolution is to try and implement a v_max and w_max constraint to a factor graph like they describe</li>
+</ul>
+
+<p>Related Posts:</p>
+
+<ul>
+<li><a href="/blog/handling-constrained-optimization-in-factor-graphs-for-autonomous-navigation-review.html">Handling Constrained Optimization in Factor Graphs for Autonomous Navigation - Review</a></li>
+</ul>
+  </div><!-- /.entry-content -->
+</div>
+        </main><!-- /#content -->
+        </div>
+        <footer id="contentinfo" class="body">
+                <author>
+                        If you liked this and want to see more, let me know
+                        <a href="https://fosstodon.org/@buck">@buck</a> 
+                        on Mastodon. Check out the 
+                        <a href="/blog/projects.html">projects</a>!
+                </author><!-- /#about -->
+                <address id="about" class="vcard body">
+                Proudly powered by <a href="http://getpelican.com/">Pelican</a>.
+                </address><!-- /#author -->
+        </footer><!-- /#contentinfo -->
+</body>
+</html>
